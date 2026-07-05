@@ -6,7 +6,7 @@ import { Filters } from './components/Filters';
 import { CarGrid } from './components/CarGrid';
 import { ResultsCounter } from './components/ResultsCounter';
 import { EmptyState } from './components/EmptyState';
-import './App.css';
+import styles from './App.module.css';
 
 const DEFAULTS = {
   search: '',
@@ -59,6 +59,13 @@ function App() {
   // Set when a change originates from the browser's Back/Forward buttons,
   // so the next write-to-URL effect skips pushing a duplicate history entry.
   const isSyncingFromUrl = useRef(false);
+
+  // "Get Started" just scrolls to the (always-visible) search card — it
+  // never hides the filters, so the app still feels instant on load.
+  const toolbarRef = useRef(null);
+  function scrollToToolbar() {
+    toolbarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   // Listen for Back/Forward navigation and restore state from the URL.
   useEffect(() => {
@@ -118,34 +125,48 @@ function App() {
   }
 
   return (
-    <div className="page">
-      <header className="page-header">
-        <h1>Car Browser</h1>
-        <p>Search, filter, and sort available rental cars.</p>
-      </header>
+    <>
+      <section className={styles.hero}>
+        <div className={styles.heroContent}>
+          <div className={styles.heroText}>
+            <img src="/drigo-logo.svg" alt="Drigo" className={styles.heroLogo} />
+            <p className={styles.heroEyebrow}>Search your</p>
+            <h1 className={styles.heroTitle}>Car Browser</h1>
+            <p className={styles.heroSubtitle}>Search, filter, and sort available rental cars.</p>
+            <button type="button" className={styles.heroCta} onClick={scrollToToolbar}>
+              Get Started
+            </button>
+          </div>
+          <div className={styles.heroArt}>
+            <img src="/cars/9.png" alt="BMW 5 Series" className={styles.heroCarPhoto} />
+          </div>
+        </div>
+      </section>
 
-      <div className="toolbar">
-        <SearchBar value={search} onChange={setSearch} />
-        <Filters
-          transmission={transmission}
-          onTransmissionChange={setTransmission}
-          type={type}
-          onTypeChange={setType}
-          availableOnly={availableOnly}
-          onAvailableOnlyChange={setAvailableOnly}
-          sort={sort}
-          onSortChange={setSort}
-        />
+      <div className={styles.page}>
+        <div className={styles.toolbar} ref={toolbarRef}>
+          <SearchBar value={search} onChange={setSearch} />
+          <Filters
+            transmission={transmission}
+            onTransmissionChange={setTransmission}
+            type={type}
+            onTypeChange={setType}
+            availableOnly={availableOnly}
+            onAvailableOnlyChange={setAvailableOnly}
+            sort={sort}
+            onSortChange={setSort}
+          />
+        </div>
+
+        <ResultsCounter shown={filteredCars.length} total={cars.length} />
+
+        {filteredCars.length === 0 ? (
+          <EmptyState onReset={handleReset} />
+        ) : (
+          <CarGrid cars={filteredCars} />
+        )}
       </div>
-
-      <ResultsCounter shown={filteredCars.length} total={cars.length} />
-
-      {filteredCars.length === 0 ? (
-        <EmptyState onReset={handleReset} />
-      ) : (
-        <CarGrid cars={filteredCars} />
-      )}
-    </div>
+    </>
   );
 }
 

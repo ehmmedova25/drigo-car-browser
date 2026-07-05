@@ -1,69 +1,144 @@
 .carCard {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
+  border-radius: 20px;
+  padding: 20px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.carCardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
+.carCard:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  box-shadow: 0 16px 32px -18px rgba(23, 15, 43, 0.35);
 }
 
-.carCardHeader h3 {
+.carCard h3 {
   font-size: 16px;
 }
 
-.badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.badgeAvailable {
-  color: var(--available);
-  background: color-mix(in srgb, var(--available) 15%, transparent);
-}
-
-.badgeUnavailable {
-  color: var(--unavailable);
-  background: color-mix(in srgb, var(--unavailable) 15%, transparent);
-}
-
-.carCardDetails {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
 }
 
-.carCardDetails dt {
+.chip {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.imageFrame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.imageFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.statRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.statBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.statIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+.statIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.statAvailable .statIcon {
+  color: var(--available);
+  border-color: color-mix(in srgb, var(--available) 40%, var(--border));
+}
+
+.statUnavailable .statIcon {
+  color: var(--unavailable);
+  border-color: color-mix(in srgb, var(--unavailable) 40%, var(--border));
+}
+
+.statLabel {
   font-size: 11px;
   color: var(--text);
   opacity: 0.7;
 }
 
-.carCardDetails dd {
-  margin: 0;
+.statValue {
   font-size: 14px;
-  font-weight: 500;
-}
-
-.carCardPrice {
-  font-size: 18px;
   font-weight: 600;
   color: var(--text-h);
+}
+
+.statAvailable .statValue {
+  color: var(--available);
+}
+
+.statUnavailable .statValue {
+  color: var(--unavailable);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+.priceRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin-top: auto;
 }
 
-.carCardPrice span {
+.priceLabel {
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.priceValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.priceValue span {
   font-size: 13px;
   font-weight: 400;
   color: var(--text);

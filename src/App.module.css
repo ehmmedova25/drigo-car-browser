@@ -1,0 +1,133 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(77, 33, 255, 0.35), transparent 55%),
+    linear-gradient(160deg, #170f2b 0%, #0c0813 100%);
+  padding: 28px 16px 72px;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(185, 169, 255, 0.18) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(circle at 20% 30%, black, transparent 65%);
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.heroText {
+  flex: 1 1 320px;
+}
+
+.heroLogo {
+  height: 26px;
+  margin-bottom: 24px;
+}
+
+.heroEyebrow {
+  color: #b9a9ff;
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.heroTitle {
+  color: #ffffff;
+  font-size: 40px;
+  margin: 0 0 10px;
+}
+
+.heroSubtitle {
+  color: #cfc6e8;
+  margin: 0 0 20px;
+  max-width: 420px;
+}
+
+.heroCta {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c5cff, #4d21ff);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -8px rgba(77, 33, 255, 0.6);
+}
+
+.heroCta:hover {
+  filter: brightness(1.08);
+}
+
+.heroArt {
+  flex: 1 1 260px;
+  display: flex;
+  justify-content: center;
+}
+
+.heroCarPhoto {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.45));
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: -40px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px -20px rgba(23, 15, 43, 0.35);
+  position: relative;
+}
+
+@media (max-width: 720px) {
+  .heroContent {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .heroSubtitle {
+    max-width: none;
+  }
+
+  .heroArt {
+    order: -1;
+  }
+
+  .heroCarPhoto {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroTitle {
+    font-size: 32px;
+  }
+
+  .toolbar {
+    margin-top: -28px;
+  }
+}
