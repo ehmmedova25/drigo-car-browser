@@ -1,0 +1,25 @@
+.emptyState {
+  text-align: center;
+  padding: 48px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.emptyState button {
+  margin-top: 12px;
+  padding: 10px 22px;
+  border: none;
+  background: linear-gradient(135deg, #7c5cff, var(--accent));
+  color: white;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 20px -10px rgba(77, 33, 255, 0.6);
+  transition: filter 0.15s ease;
+}
+
+.emptyState button:hover {
+  filter: brightness(1.08);
+}

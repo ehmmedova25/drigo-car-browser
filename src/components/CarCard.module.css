@@ -1,0 +1,70 @@
+.carCard {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.carCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.carCardHeader h3 {
+  font-size: 16px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badgeAvailable {
+  color: var(--available);
+  background: color-mix(in srgb, var(--available) 15%, transparent);
+}
+
+.badgeUnavailable {
+  color: var(--unavailable);
+  background: color-mix(in srgb, var(--unavailable) 15%, transparent);
+}
+
+.carCardDetails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.carCardDetails dt {
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.carCardDetails dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.carCardPrice {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin-top: auto;
+}
+
+.carCardPrice span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+}

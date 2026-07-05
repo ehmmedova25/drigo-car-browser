@@ -1,0 +1,17 @@
+.searchBox {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+
+.searchBox:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.searchBox:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -1,0 +1,9 @@
+.resultsCounter {
+  font-size: 14px;
+  color: var(--text);
+  margin: 4px 2px 16px;
+}
+
+.resultsCounter strong {
+  color: var(--text-h);
+}
