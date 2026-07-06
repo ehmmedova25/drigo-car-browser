@@ -16,8 +16,6 @@ const DEFAULTS = {
   sort: 'none',
 };
 
-// Reads the current filter state out of the URL's query string.
-// Used once, on first load, to seed React state.
 function readStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return {
@@ -29,8 +27,6 @@ function readStateFromUrl() {
   };
 }
 
-// Turns filter state into a query string, omitting anything at its default
-// so the URL stays clean (no ?transmission=All&type=All&... noise).
 function buildSearchParams(state) {
   const params = new URLSearchParams();
   if (state.search) params.set('q', state.search);
@@ -51,23 +47,15 @@ function App() {
   const [sort, setSort] = useState(initial.sort);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  // An empty box means "no filter" — there's no more typing to wait for,
-  // so clearing it (by hand or via Reset) should apply instantly instead
-  // of sitting through the debounce delay.
   const effectiveSearch = search === '' ? '' : debouncedSearch;
 
-  // Set when a change originates from the browser's Back/Forward buttons,
-  // so the next write-to-URL effect skips pushing a duplicate history entry.
   const isSyncingFromUrl = useRef(false);
 
-  // "Get Started" just scrolls to the (always-visible) search card — it
-  // never hides the filters, so the app still feels instant on load.
   const toolbarRef = useRef(null);
   function scrollToToolbar() {
     toolbarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Listen for Back/Forward navigation and restore state from the URL.
   useEffect(() => {
     function handlePopState() {
       const restored = readStateFromUrl();
@@ -82,7 +70,6 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Whenever the (debounced) filter state changes, push it into the URL.
   useEffect(() => {
     if (isSyncingFromUrl.current) {
       isSyncingFromUrl.current = false;

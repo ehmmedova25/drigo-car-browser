@@ -35,7 +35,6 @@ function AvailabilityIcon({ available }) {
   );
 }
 
-// cars.json has no image field, so photos are looked up here by car id.
 const carPhotos = {
   1: '/cars/1.webp',
   2: '/cars/2.jpeg',
