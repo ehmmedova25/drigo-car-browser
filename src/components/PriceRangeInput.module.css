@@ -1,0 +1,39 @@
+.priceRange {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inputs input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+
+.inputs input:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.inputs input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.dash {
+  color: var(--text);
+  opacity: 0.6;
+}

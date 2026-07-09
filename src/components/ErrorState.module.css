@@ -1,0 +1,35 @@
+.errorState {
+  text-align: center;
+  padding: 48px 16px;
+  border: 1px solid color-mix(in srgb, var(--unavailable) 35%, var(--border));
+  background: color-mix(in srgb, var(--unavailable) 6%, var(--surface));
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.errorTitle {
+  color: var(--unavailable);
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.errorMessage {
+  margin: 0 0 16px;
+}
+
+.errorState button {
+  padding: 10px 22px;
+  border: none;
+  background: var(--unavailable);
+  color: white;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.errorState button:hover {
+  filter: brightness(1.08);
+}

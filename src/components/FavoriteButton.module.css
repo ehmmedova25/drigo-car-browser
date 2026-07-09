@@ -1,0 +1,29 @@
+.favoriteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.favoriteButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.favoriteButton:hover {
+  transform: scale(1.06);
+  border-color: color-mix(in srgb, var(--favorite) 40%, var(--border));
+}
+
+.favoriteButton.active {
+  color: var(--favorite);
+  border-color: color-mix(in srgb, var(--favorite) 45%, var(--border));
+}
