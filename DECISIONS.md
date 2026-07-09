@@ -1,46 +1,64 @@
 # Decisions
 
-## 1. How did your debounce work? What happens if the user keeps typing before the 300ms is up?
+## 1. Loading, error, and empty — how each triggers, and how Retry avoids stale UI
 
-I wrote the debounce myself in `useDebouncedValue.js`. The idea: there's a
-`debounced` state, and every time `value` (the text typed into the search box)
-changes, a `useEffect` runs and sets a 300ms `setTimeout` that will update
-`debounced` once it fires. The trick is in the cleanup function — the effect
-returns `clearTimeout`. React calls the previous effect's cleanup before
-running a new one, so the moment the user types the next letter, the earlier
-timer gets cancelled and a new one starts. In practice this means `debounced`
-never changes while you're actively typing — it only "catches up" once there's
-a 300ms gap with no new keystrokes. One small addition: when the search box
-gets cleared (by hand, or via the Reset button), there's nothing left to wait
-for, so I apply that change immediately instead of sitting through the 300ms.
+`useCars()` wraps `getCars()` in a small state machine:
+`{status: 'loading' | 'success' | 'error', data, error}`. The effect sets
+`status: 'loading'` the instant it runs, then resolves into `success` or
+`error` depending on whether the fake API's ~800–1200ms timer rejects
+(~1 in 5 times). Both pages branch on `status` directly, so loading
+(spinner), error (red banner + Retry), and empty (filters matched nothing,
+only reachable once `status === 'success'`) are mutually exclusive —
+never two at once. `retry()` bumps a token in the effect's dependency
+array; React re-runs the effect, which resets `status` to `'loading'`
+before the new request even starts, so there's no frame where the old
+error lingers. A `cancelled` flag in the cleanup stops a slow, now-stale
+request from overwriting a newer one's result.
 
-## 2. Where does your filter state "live" in the component tree, and why there and not somewhere else?
+## 2. Reaching the detail page, deep links, and unknown ids
 
-All of it lives in `App.jsx` — search text, transmission, type, available-only,
-sort. Every other component (SearchBar, Filters, CarCard, etc.) has no state
-of its own, they just receive props and render. The reason is simple: the
-results count, which cars show up, and the URL itself all depend on the exact
-same values at the exact same time. If I kept the state inside, say, the
-Filters component, the results counter or the URL-sync effect still couldn't
-reach it — I'd end up lifting it up to App anyway. So it made more sense to
-just start there.
+Every `CarCard` wraps its image/title in a `<Link to={`/cars/${car.id}`}>`.
+The detail page never receives the car through router state — it reads
+`:id` from `useParams()` and looks it up in the same car list `CarsProvider`
+already fetched (`cars.find(c => c.id === Number(id))`), so `/cars/6` in a
+brand-new tab fetches independently and works identically. If the id isn't
+in the array once loading finishes, that's not an error — it's a valid
+"not found," so it renders `NotFound` instead of crashing.
 
-## 3. Walk through, step by step, what happens when the page loads with filters already present in the URL.
+## 3. Back restores the exact list view
 
-`readStateFromUrl()` reads the URL's query string and returns an object with
-the filter values. I call this inside `useMemo(() => readStateFromUrl(), [])`
-so it only runs once, and I pass that result straight in as the initial value
-for each `useState` (`useState(initial.search)`, etc.). So by the time the
-component renders for the first time, it's already "born" with the values from
-the URL — there's no moment where it shows everything and then filters it
-afterward. From there it's just the normal flow: `filteredCars` is computed
-from that initial state, and the grid shows the correct result right away.
+The URL is the only place list state lives — there's no separate React
+state that could drift from it. Filter/search/sort/page changes call
+`setSearchParams(..., { replace: true })`, so browsing the list never
+pushes new history entries; only clicking into `/cars/:id` does. That means
+the list's last URL is sitting one entry back in history, filters intact.
+The detail page's Back button calls `navigate(-1)`, landing exactly there.
 
-## 4. If you had one more day, what is the first thing you'd refactor, and why?
+## 4. Why `useReducer`
 
-I'd pull the URL-sync part (the two `useEffect`s, `readStateFromUrl`,
-`buildSearchParams`) out into its own hook, something like `useUrlState`. Right
-now it's the densest part of `App.jsx` and it's tied to every single filter
-value, which makes it a bit harder to read. As its own hook, `App.jsx` would
-only have to deal with filtering and sorting, and the URL part could be tested
-on its own and reused elsewhere.
+With one filter, separate `useState`s are fine. With eight (search,
+transmission, types, seats, price min/max, available, favorites) plus page,
+every filter change has to do the same side effect: reset page to 1,
+unless nothing actually changed. Scattering that across nine `setX` calls
+is where bugs come from. `filtersReducer` centralizes it once, in
+`applyChange` — adding filter #9 next week means one more `case`, not one
+more place to remember the page-reset rule.
+
+## 5. Loading with filters already in the URL
+
+`useFiltersState` derives `state` from `useSearchParams()` via
+`parseSearchParams` on every render — there's no separate copy to sync.
+`parseSearchParams` validates as it parses (bad page → 1, unknown type
+values dropped, non-numeric price → `null`), so a garbage URL degrades
+instead of crashing. Dispatches use `setSearchParams`'s functional-updater
+form, reading React Router's own previous params rather than a
+closed-over `state`, which is what stops two same-tick dispatches (e.g. the
+debounced search and price effects) from clobbering each other.
+
+## 6. With one more day
+
+I'd add a `useCars.test.js` — the async hook is the one piece with no
+direct test coverage (I tested it manually with a mocked `Math.random`
+instead). Next would be extracting `CarListPage`'s block of `dispatch({...})`
+inline handlers into named callbacks; it works but reads noisier than the
+rest of the file.

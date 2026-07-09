@@ -1,7 +1,11 @@
 # Car Browser
 
-Week 1 task — a single page where you can search, filter and sort a list of
-rental cars.
+Week 2 task — the Week 1 car browser turned into something closer to a real
+product: an async fake API with real loading/error/empty states, a
+deep-linkable detail page per car, richer filters, pagination, extended
+sort, and localStorage-persisted favorites. The whole visible view (search,
+filters, sort, page) round-trips through the URL, including a trip into a
+detail page and back.
 
 ## How to run
 
@@ -12,40 +16,81 @@ npm run dev
 
 It'll print a local URL (usually `http://localhost:5173`), open that.
 
+## How to run the tests
+
+```bash
+npm test
+```
+
+Runs the Vitest suite once (pure filter/sort logic, the URL reducer, and
+the debounce hook) and exits — this is what a clean clone needs to pass.
+
 ## What's implemented
 
-- Search box that filters by car name (case-insensitive), debounced 300ms
-  myself (no library).
-- Filters: Transmission (Automatic/Manual/All), Type (Economy/Sedan/SUV/
-  Luxury/All), and an "Available only" toggle. They combine with AND —
-  turning on more filters only narrows the results.
-- Sort by price, low to high or high to low.
-- "Showing X of Y cars" counter that updates live.
-- Empty state with a message and a Reset filters button when nothing
-  matches.
-- The URL always reflects the current search + filters + sort, so
-  reloading the page brings back the exact same view.
-- Back/Forward browser buttons also move through the filter history.
+- **Async data layer** — `src/api/carsApi.js` fakes a network call:
+  800–1200ms delay, ~1 in 5 chance of rejecting. `src/hooks/useCars.js`
+  wraps it with a `loading` / `error` / `data` state machine and a `retry()`
+  that re-runs the load. Loading (spinner), error (message + Retry), and
+  empty (filters matched nothing) are three separately styled states — not
+  the same box with different text.
+- **Detail route** — `/cars/:id` via React Router. Pasting `/cars/6`
+  straight into a fresh tab loads that car directly (the detail page fetches
+  from the same shared car list, not from state handed off by the list
+  page). An unknown id shows a clean "not found", not a crash.
+- **Back preserves the view** — going from a car's detail page back to the
+  list restores the exact search + filters + sort + page you left behind.
+  See `DECISIONS.md` for how.
+- **Filters, still AND, still in the URL** — Transmission, multi-select
+  Type (checkboxes), Seats, a hand-built Price range (min/max inputs), and
+  Available-only. Every one of them narrows the result set together and is
+  reflected in the URL.
+- **Debounced inputs** — Search and both price inputs go through one shared
+  `useDebounce` hook (`src/hooks/useDebounce.js`), 300ms, hand-rolled.
+- **Pagination** — 6 cars per page, current page in `?page=`. Changing any
+  filter or the search resets to page 1. An out-of-range page (e.g. after a
+  filter narrows the results) gets clamped instead of showing a blank page.
+- **Sort** — Price low→high / high→low, Name A→Z / Z→A. Lives in the URL.
+- **Favorites** — a star toggle on every card and on the detail page,
+  persisted to `localStorage` and kept in sync between the two. A
+  "Favorites only" toggle narrows the list to just those.
+- **State** — `useReducer` (`src/state/filtersReducer.js`) owns
+  search/filters/sort/page as one unit; the visible list is derived with
+  `useMemo`. The actual filtering and sorting logic lives in plain,
+  no-React functions (`src/lib/carFilters.js`) so it's directly testable.
+- **Tests** — Vitest, `npm test`. Covers the pure filter function (AND
+  logic), the sort function, the URL reducer (page reset, garbage-param
+  handling, round-tripping), and the debounce hook.
 
 ## Project structure
 
 ```
 src/
-  data/cars.json              the given dataset, values not changed
-  hooks/useDebouncedValue.js   the debounce hook
-  components/
-    SearchBar.jsx / .module.css
-    Filters.jsx / .module.css
-    CarCard.jsx / .module.css
-    CarGrid.jsx / .module.css
-    ResultsCounter.jsx / .module.css
-    EmptyState.jsx / .module.css
-  App.jsx / App.module.css    all the search/filter/sort state + URL sync
-  index.css                   global reset and CSS variables (colors etc.)
+  data/
+    cars.json              the given dataset, values not changed
+    carPhotos.js            id -> local image path
+  api/carsApi.js            fake network call (delay + random failure)
+  lib/carFilters.js         pure filter/sort functions (+ tests)
+  state/filtersReducer.js   pure reducer + URL <-> state (parse/serialize) (+ tests)
+  hooks/
+    useCars.js               async state machine around carsApi
+    useFiltersState.js       wires the reducer to React Router's useSearchParams
+    useFavorites.js          localStorage-backed favorites
+    useDebounce.js           shared debounce hook (+ tests)
+  context/CarsProvider.jsx  fetches the car list once, shares it with both pages
+  pages/
+    CarListPage.jsx           search/filters/grid/pagination
+    CarDetailPage.jsx         single car, deep-linkable
+    NotFound.jsx               404 / bad id
+  components/                SearchBar, Filters, CarCard, CarGrid, Pagination,
+                              PriceRangeInput, FavoriteButton, LoadingState,
+                              ErrorState, EmptyState, ResultsCounter
+  App.jsx / main.jsx          routes + BrowserRouter
 ```
 
-Styling is CSS Modules, so each component's classes stay scoped to that
-component and don't clash with anything else.
+Styling is CSS Modules throughout, same as Week 1. No UI component library,
+no data-fetching library — the async layer, debounce, and URL state are all
+hand-written.
 
-More detail on the debounce and URL sync (why it's built this way) is in
+The reasoning behind the trickier parts (the async/retry flow, how the URL
+survives the detail page round trip, why `useReducer`) is in
 `DECISIONS.md`.
