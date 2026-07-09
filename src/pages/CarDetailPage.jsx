@@ -1,0 +1,113 @@
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useCarsContext } from '../context/CarsProvider';
+import { useFavorites } from '../hooks/useFavorites';
+import { FavoriteButton } from '../components/FavoriteButton';
+import { SeatsIcon, AvailabilityIcon } from '../components/icons';
+import { LoadingState } from '../components/LoadingState';
+import { ErrorState } from '../components/ErrorState';
+import { carPhotos } from '../data/carPhotos';
+import { NotFound } from './NotFound';
+import styles from './CarDetailPage.module.css';
+
+function CarDetailPage() {
+  const { id } = useParams();
+  const { status, data: cars, error, retry } = useCarsContext();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // A location "key" of "default" means this tab has no in-app history to
+  // go back to (a fresh load or a pasted deep link) — fall back to a plain
+  // link home instead of navigating out of the app.
+  const canGoBack = location.key !== 'default';
+
+  const backControl = canGoBack ? (
+    <button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
+      ← Back to results
+    </button>
+  ) : (
+    <Link to="/" className={styles.backLink}>
+      ← Back to all cars
+    </Link>
+  );
+
+  if (status === 'loading') {
+    return (
+      <div className={styles.page}>
+        {backControl}
+        <LoadingState />
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className={styles.page}>
+        {backControl}
+        <ErrorState message={error.message} onRetry={retry} />
+      </div>
+    );
+  }
+
+  const car = cars.find((c) => c.id === Number(id));
+
+  if (!car) {
+    return <NotFound message={`We couldn't find a car with id "${id}".`} />;
+  }
+
+  return (
+    <div className={styles.page}>
+      {backControl}
+
+      <div className={styles.detailCard}>
+        <FavoriteButton
+          active={isFavorite(car.id)}
+          onToggle={() => toggleFavorite(car.id)}
+          className={styles.favoriteOverlay}
+        />
+
+        <div className={styles.imageFrame}>
+          <img src={carPhotos[car.id]} alt={car.name} />
+        </div>
+
+        <div className={styles.info}>
+          <h1 className={styles.title}>{car.name}</h1>
+
+          <div className={styles.chipRow}>
+            <span className={styles.chip}>{car.type}</span>
+            <span className={styles.chip}>{car.transmission}</span>
+          </div>
+
+          <div className={styles.statRow}>
+            <div className={styles.statBox}>
+              <span className={styles.statIcon}>
+                <SeatsIcon />
+              </span>
+              <span className={styles.statLabel}>capacity</span>
+              <span className={styles.statValue}>{car.seats} seats</span>
+            </div>
+
+            <div className={`${styles.statBox} ${car.available ? styles.statAvailable : styles.statUnavailable}`}>
+              <span className={styles.statIcon}>
+                <AvailabilityIcon available={car.available} />
+              </span>
+              <span className={styles.statLabel}>status</span>
+              <span className={styles.statValue}>{car.available ? 'Available' : 'Unavailable'}</span>
+            </div>
+          </div>
+
+          <hr className={styles.divider} />
+
+          <div className={styles.priceRow}>
+            <span className={styles.priceLabel}>starting from</span>
+            <span className={styles.priceValue}>
+              ${car.pricePerDay} <span>/ day</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default CarDetailPage;
