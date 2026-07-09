@@ -1,9 +1,9 @@
 import styles from './EmptyState.module.css';
 
-export function EmptyState({ onReset }) {
+export function EmptyState({ message = 'No cars match your search and filters.', onReset }) {
   return (
     <div className={styles.emptyState}>
-      <p>No cars match your search and filters.</p>
+      <p>{message}</p>
       <button type="button" onClick={onReset}>
         Reset filters
       </button>

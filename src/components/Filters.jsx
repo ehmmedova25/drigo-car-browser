@@ -1,22 +1,35 @@
+import { ALLOWED } from '../state/filtersReducer';
+import { PriceRangeInput } from './PriceRangeInput';
 import styles from './Filters.module.css';
 
-const TRANSMISSIONS = ['All', 'Automatic', 'Manual'];
-const TYPES = ['All', 'Economy', 'Sedan', 'SUV', 'Luxury'];
+const TRANSMISSIONS = ALLOWED.transmissions;
+const TYPES = ALLOWED.types;
+const SEATS = ALLOWED.seats;
 const SORTS = [
   { value: 'none', label: 'Default order' },
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'name-asc', label: 'Name: A to Z' },
+  { value: 'name-desc', label: 'Name: Z to A' },
 ];
 
 export function Filters({
   transmission,
   onTransmissionChange,
-  type,
-  onTypeChange,
+  types,
+  onToggleType,
+  seats,
+  onSeatsChange,
   availableOnly,
   onAvailableOnlyChange,
+  favoritesOnly,
+  onFavoritesOnlyChange,
   sort,
   onSortChange,
+  priceMin,
+  priceMax,
+  onPriceMinChange,
+  onPriceMaxChange,
 }) {
   return (
     <div className={styles.filters}>
@@ -31,10 +44,26 @@ export function Filters({
         </select>
       </label>
 
-      <label className={styles.filterField}>
+      <div className={styles.filterField}>
         <span>Type</span>
-        <select value={type} onChange={(e) => onTypeChange(e.target.value)}>
+        <div className={styles.checkboxGroup}>
           {TYPES.map((option) => (
+            <label key={option} className={styles.checkboxOption}>
+              <input type="checkbox" checked={types.includes(option)} onChange={() => onToggleType(option)} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <label className={styles.filterField}>
+        <span>Seats</span>
+        <select
+          value={seats}
+          onChange={(e) => onSeatsChange(e.target.value === 'All' ? 'All' : Number(e.target.value))}
+        >
+          <option value="All">All</option>
+          {SEATS.map((option) => (
             <option key={option} value={option}>
               {option}
             </option>
@@ -42,8 +71,10 @@ export function Filters({
         </select>
       </label>
 
+      <PriceRangeInput min={priceMin} max={priceMax} onMinChange={onPriceMinChange} onMaxChange={onPriceMaxChange} />
+
       <label className={styles.filterField}>
-        <span>Sort by price</span>
+        <span>Sort by</span>
         <select value={sort} onChange={(e) => onSortChange(e.target.value)}>
           {SORTS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -54,12 +85,17 @@ export function Filters({
       </label>
 
       <label className={styles.filterToggle}>
+        <input type="checkbox" checked={availableOnly} onChange={(e) => onAvailableOnlyChange(e.target.checked)} />
+        <span>Available only</span>
+      </label>
+
+      <label className={styles.filterToggle}>
         <input
           type="checkbox"
-          checked={availableOnly}
-          onChange={(e) => onAvailableOnlyChange(e.target.checked)}
+          checked={favoritesOnly}
+          onChange={(e) => onFavoritesOnlyChange(e.target.checked)}
         />
-        <span>Available only</span>
+        <span>Favorites only</span>
       </label>
     </div>
   );

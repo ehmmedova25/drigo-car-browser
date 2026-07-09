@@ -42,3 +42,22 @@
   white-space: nowrap;
   accent-color: var(--accent);
 }
+
+.checkboxGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.checkboxOption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+  accent-color: var(--accent);
+}
