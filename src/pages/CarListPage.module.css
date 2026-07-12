@@ -4,7 +4,6 @@
   background:
     radial-gradient(circle at 15% 20%, rgba(77, 33, 255, 0.35), transparent 55%),
     linear-gradient(160deg, #170f2b 0%, #0c0813 100%);
-  padding: 28px 16px 72px;
 }
 
 .hero::before {
@@ -19,8 +18,9 @@
 
 .heroContent {
   position: relative;
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
+  padding: 28px 16px 72px;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -84,7 +84,7 @@
 }
 
 .page {
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 16px 64px;
 }
