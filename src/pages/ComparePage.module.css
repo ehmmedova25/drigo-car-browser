@@ -1,0 +1,153 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.backLink:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.title {
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.headerRow,
+.row {
+  display: grid;
+  grid-template-columns: 110px repeat(var(--columns), minmax(150px, 1fr));
+  min-width: 560px;
+}
+
+/* The label column stays put while the car columns scroll horizontally,
+   so it's always clear which row you're looking at on a narrow screen. */
+.cornerCell,
+.rowLabel {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .headerRow,
+  .row {
+    grid-template-columns: 90px repeat(var(--columns), minmax(130px, 1fr));
+    min-width: 0;
+  }
+}
+
+.headerRow {
+  border-bottom: 1px solid var(--border);
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.cornerCell {
+  padding: 16px;
+}
+
+.carHeaderCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border-left: 1px solid var(--border);
+  text-align: center;
+}
+
+.favoriteOverlay {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.thumb {
+  width: 100%;
+  max-width: 140px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+.carName {
+  font-weight: 700;
+  color: var(--text-h);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.carName:hover {
+  color: var(--accent);
+}
+
+.rowLabel {
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  opacity: 0.75;
+}
+
+.cell {
+  padding: 14px 16px;
+  border-left: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-h);
+  text-align: center;
+}
+
+.notEnough {
+  text-align: center;
+  padding: 64px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.browseLink {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c5cff, var(--accent));
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.browseLink:hover {
+  filter: brightness(1.08);
+}

@@ -156,3 +156,17 @@
   font-weight: 400;
   color: var(--text);
 }
+
+.compareToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text);
+  accent-color: var(--accent);
+}
+
+.compareToggle:has(input:disabled) {
+  opacity: 0.5;
+}

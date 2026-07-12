@@ -4,7 +4,7 @@ import { SeatsIcon, AvailabilityIcon } from './icons';
 import { carPhotos } from '../data/carPhotos';
 import styles from './CarCard.module.css';
 
-export function CarCard({ car, isFavorite, onToggleFavorite }) {
+export function CarCard({ car, isFavorite, onToggleFavorite, isComparing, onToggleCompare, compareFull }) {
   return (
     <article className={styles.carCard}>
       <FavoriteButton
@@ -52,6 +52,16 @@ export function CarCard({ car, isFavorite, onToggleFavorite }) {
           </span>
         </div>
       </Link>
+
+      <label className={styles.compareToggle}>
+        <input
+          type="checkbox"
+          checked={isComparing}
+          disabled={!isComparing && compareFull}
+          onChange={() => onToggleCompare(car.id)}
+        />
+        <span>{!isComparing && compareFull ? 'Compare (tray full)' : 'Compare'}</span>
+      </label>
     </article>
   );
 }
