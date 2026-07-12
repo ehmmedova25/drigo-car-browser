@@ -37,6 +37,31 @@ describe('filtersReducer', () => {
     expect(next.priceMin).toBe(20);
     expect(next.priceMax).toBe(100);
   });
+
+  it('adds and removes a car from the compare tray without resetting the page', () => {
+    const onPage3 = { ...DEFAULTS, page: 3 };
+    const added = filtersReducer(onPage3, { type: 'TOGGLE_COMPARE', value: 9 });
+    expect(added.compareIds).toEqual([9]);
+    expect(added.page).toBe(3);
+
+    const removed = filtersReducer(added, { type: 'TOGGLE_COMPARE', value: 9 });
+    expect(removed.compareIds).toEqual([]);
+    expect(removed.page).toBe(3);
+  });
+
+  it('caps the compare tray at 3 cars', () => {
+    let state = DEFAULTS;
+    for (const id of [1, 2, 3, 4]) {
+      state = filtersReducer(state, { type: 'TOGGLE_COMPARE', value: id });
+    }
+    expect(state.compareIds).toEqual([1, 2, 3]);
+  });
+
+  it('clears the compare tray', () => {
+    const withCompare = { ...DEFAULTS, compareIds: [1, 2] };
+    const cleared = filtersReducer(withCompare, { type: 'CLEAR_COMPARE' });
+    expect(cleared.compareIds).toEqual([]);
+  });
 });
 
 describe('parseSearchParams', () => {
@@ -86,5 +111,16 @@ describe('parseSearchParams', () => {
   it('omits default values from the serialized params', () => {
     const params = toSearchParams(DEFAULTS);
     expect(params.toString()).toBe('');
+  });
+
+  it('parses compare ids, dropping non-numeric values and capping at 3', () => {
+    const state = parseSearchParams(new URLSearchParams('compare=1&compare=abc&compare=4&compare=9&compare=12'));
+    expect(state.compareIds).toEqual([1, 4, 9]);
+  });
+
+  it('round-trips compare ids through toSearchParams', () => {
+    const state = { ...DEFAULTS, compareIds: [2, 5] };
+    const roundTripped = parseSearchParams(toSearchParams(state));
+    expect(roundTripped.compareIds).toEqual([2, 5]);
   });
 });
