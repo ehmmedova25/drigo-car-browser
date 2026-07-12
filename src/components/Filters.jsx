@@ -88,23 +88,25 @@ export function Filters({
         </select>
       </label>
 
-      <label className={styles.filterToggle}>
-        <input type="checkbox" checked={availableOnly} onChange={(e) => onAvailableOnlyChange(e.target.checked)} />
-        <span>Available only</span>
-      </label>
+      <div className={styles.toggleGroup}>
+        <label className={styles.filterToggle}>
+          <input type="checkbox" checked={availableOnly} onChange={(e) => onAvailableOnlyChange(e.target.checked)} />
+          <span>Available only</span>
+        </label>
 
-      <label className={styles.filterToggle}>
-        <input
-          type="checkbox"
-          checked={favoritesOnly}
-          onChange={(e) => onFavoritesOnlyChange(e.target.checked)}
-        />
-        <span>Favorites only</span>
-      </label>
+        <label className={styles.filterToggle}>
+          <input
+            type="checkbox"
+            checked={favoritesOnly}
+            onChange={(e) => onFavoritesOnlyChange(e.target.checked)}
+          />
+          <span>Favorites only</span>
+        </label>
 
-      <button type="button" className={styles.resetButton} onClick={onReset}>
-        Reset filters
-      </button>
+        <button type="button" className={styles.resetButton} onClick={onReset}>
+          Reset filters
+        </button>
+      </div>
     </div>
   );
 }
