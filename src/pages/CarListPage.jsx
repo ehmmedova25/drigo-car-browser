@@ -9,9 +9,10 @@ import { Filters } from '../components/Filters';
 import { CarGrid } from '../components/CarGrid';
 import { ResultsCounter } from '../components/ResultsCounter';
 import { EmptyState } from '../components/EmptyState';
-import { LoadingState } from '../components/LoadingState';
+import { CardGridSkeleton } from '../components/CardGridSkeleton';
 import { ErrorState } from '../components/ErrorState';
 import { Pagination } from '../components/Pagination';
+import { CompareTray } from '../components/CompareTray';
 import styles from './CarListPage.module.css';
 
 const PAGE_SIZE = 6;
@@ -48,6 +49,16 @@ function CarListPage() {
   // One consolidated effect/dispatch for every debounced field, so a single
   // setSearchParams call carries all of them — see useFiltersState for why
   // firing several dispatches in the same tick would clobber each other.
+  //
+  // Deliberately NOT depending on `dispatch`: React Router hands back a new
+  // setSearchParams (and therefore a new `dispatch`) on every URL change, so
+  // including it here re-fires this effect right after any other dispatch
+  // (e.g. Reset) — while debouncedPriceMax/etc. are still their pre-reset
+  // values (their own 300ms timers haven't caught up yet) — and silently
+  // re-applies the stale price/search a moment later. `dispatch` always
+  // performs the same operation regardless of its identity, so it's safe to
+  // omit; this effect should only re-run when the debounced values change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     dispatch({
       type: 'SET_DEBOUNCED_FILTERS',
@@ -55,7 +66,7 @@ function CarListPage() {
       priceMin: inputToPrice(debouncedPriceMin),
       priceMax: inputToPrice(debouncedPriceMax),
     });
-  }, [debouncedSearch, debouncedPriceMin, debouncedPriceMax, dispatch]);
+  }, [debouncedSearch, debouncedPriceMin, debouncedPriceMax]);
 
   const toolbarRef = useRef(null);
   function scrollToToolbar() {
@@ -94,6 +105,14 @@ function CarListPage() {
 
   function handleReset() {
     dispatch({ type: 'RESET' });
+    // If a debounced field (search/price) was typed into within the last
+    // 300ms, its value never made it into the URL yet, so state.search/
+    // priceMin/priceMax may already be at their default and the "sync from
+    // URL" effects above won't fire to clear the input. Clear the raw
+    // inputs directly so Reset is instant regardless of debounce timing.
+    setSearchInput('');
+    setPriceMinInput('');
+    setPriceMaxInput('');
   }
 
   let emptyMessage = 'No cars match your search and filters.';
@@ -140,10 +159,11 @@ function CarListPage() {
             priceMax={priceMaxInput}
             onPriceMinChange={setPriceMinInput}
             onPriceMaxChange={setPriceMaxInput}
+            onReset={handleReset}
           />
         </div>
 
-        {status === 'loading' && <LoadingState />}
+        {status === 'loading' && <CardGridSkeleton count={PAGE_SIZE} />}
 
         {status === 'error' && <ErrorState message={error.message} onRetry={retry} />}
 
@@ -155,7 +175,13 @@ function CarListPage() {
               <EmptyState message={emptyMessage} onReset={handleReset} />
             ) : (
               <>
-                <CarGrid cars={pagedCars} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />
+                <CarGrid
+                  cars={pagedCars}
+                  isFavorite={isFavorite}
+                  onToggleFavorite={toggleFavorite}
+                  compareIds={state.compareIds}
+                  onToggleCompare={(id) => dispatch({ type: 'TOGGLE_COMPARE', value: id })}
+                />
                 <Pagination
                   page={currentPage}
                   totalPages={totalPages}
@@ -166,6 +192,15 @@ function CarListPage() {
           </>
         )}
       </div>
+
+      {status === 'success' && (
+        <CompareTray
+          compareIds={state.compareIds}
+          cars={cars}
+          onRemove={(id) => dispatch({ type: 'TOGGLE_COMPARE', value: id })}
+          onClear={() => dispatch({ type: 'CLEAR_COMPARE' })}
+        />
+      )}
     </>
   );
 }
