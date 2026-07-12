@@ -3,17 +3,17 @@
 ## 1. Loading, error, and empty — how each triggers, and how Retry avoids stale UI
 
 `useCars()` wraps `getCars()` in a small state machine:
-`{status: 'loading' | 'success' | 'error', data, error}`. The effect sets
-`status: 'loading'` the instant it runs, then resolves into `success` or
-`error` depending on whether the fake API's ~800–1200ms timer rejects
-(~1 in 5 times). Both pages branch on `status` directly, so loading
-(spinner), error (red banner + Retry), and empty (filters matched nothing,
-only reachable once `status === 'success'`) are mutually exclusive —
-never two at once. `retry()` bumps a token in the effect's dependency
-array; React re-runs the effect, which resets `status` to `'loading'`
-before the new request even starts, so there's no frame where the old
-error lingers. A `cancelled` flag in the cleanup stops a slow, now-stale
-request from overwriting a newer one's result.
+`{status: 'loading' | 'success' | 'error', data, error}`, set to `'loading'`
+the instant the effect runs, then resolved into `success` or `error`
+depending on whether the fake API's ~800–1200ms timer rejects (~1 in 5
+times). Both pages branch on `status` directly, so loading (skeleton cards),
+error (red banner + Retry), and empty (filters matched nothing, only
+reachable once `status === 'success'`) are mutually exclusive — never two at
+once. `retry()` bumps a token in the effect's dependency array; React
+re-runs the effect, resetting `status` to `'loading'` before the new request
+starts, so there's no frame where the old error lingers. A `cancelled` flag
+in the cleanup stops a slow, now-stale request from overwriting a newer
+one's result.
 
 ## 2. Reaching the detail page, deep links, and unknown ids
 
@@ -37,12 +37,12 @@ The detail page's Back button calls `navigate(-1)`, landing exactly there.
 ## 4. Why `useReducer`
 
 With one filter, separate `useState`s are fine. With eight (search,
-transmission, types, seats, price min/max, available, favorites) plus page,
-every filter change has to do the same side effect: reset page to 1,
-unless nothing actually changed. Scattering that across nine `setX` calls
-is where bugs come from. `filtersReducer` centralizes it once, in
-`applyChange` — adding filter #9 next week means one more `case`, not one
-more place to remember the page-reset rule.
+transmission, types, seats, price min/max, available, favorites) plus page
+and a compare-tray selection, every filter change has to do the same side
+effect: reset page to 1, unless nothing actually changed. Scattering that
+across nine `setX` calls is where bugs come from. `filtersReducer`
+centralizes it once, in `applyChange` — adding a filter means one more
+`case`, not one more place to remember the page-reset rule.
 
 ## 5. Loading with filters already in the URL
 
@@ -54,6 +54,16 @@ instead of crashing. Dispatches use `setSearchParams`'s functional-updater
 form, reading React Router's own previous params rather than a
 closed-over `state`, which is what stops two same-tick dispatches (e.g. the
 debounced search and price effects) from clobbering each other.
+
+I hit a real version of this while building Reset: `useSearchParams` hands
+back a new `setSearchParams` (so a new `dispatch`) on every URL change. The
+debounced-fields effect had `dispatch` in its dependency array, so clicking
+Reset made that effect re-fire immediately afterward — using the *old*
+`debouncedPriceMax` (its own 300ms timer hadn't caught up to the just-cleared
+input yet) — and it silently re-applied the stale price right after the
+reset. Dropping `dispatch` from that effect's deps fixed it: the effect
+should only re-run when the debounced values actually change, not when the
+dispatcher's identity happens to churn.
 
 ## 6. With one more day
 

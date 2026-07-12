@@ -30,9 +30,9 @@ the debounce hook) and exits — this is what a clean clone needs to pass.
 - **Async data layer** — `src/api/carsApi.js` fakes a network call:
   800–1200ms delay, ~1 in 5 chance of rejecting. `src/hooks/useCars.js`
   wraps it with a `loading` / `error` / `data` state machine and a `retry()`
-  that re-runs the load. Loading (spinner), error (message + Retry), and
-  empty (filters matched nothing) are three separately styled states — not
-  the same box with different text.
+  that re-runs the load. Loading (skeleton cards), error (message + Retry),
+  and empty (filters matched nothing) are three separately styled states —
+  not the same box with different text.
 - **Detail route** — `/cars/:id` via React Router. Pasting `/cars/6`
   straight into a fresh tab loads that car directly (the detail page fetches
   from the same shared car list, not from state handed off by the list
@@ -61,6 +61,16 @@ the debounce hook) and exits — this is what a clean clone needs to pass.
   logic), the sort function, the URL reducer (page reset, garbage-param
   handling, round-tripping), and the debounce hook.
 
+### Stretch
+
+- **Compare tray** — star up to 3 cars for comparison (a "Compare" checkbox
+  on each card); a floating tray shows the picks and links to `/compare?ids=1,4,9`,
+  a standalone, shareable side-by-side view. The selection also lives in the
+  list's own URL (`?compare=`) so it survives filtering/paging around.
+- **Skeleton loading** — the list's loading state is a grid of shimmering
+  card-shaped placeholders (`SkeletonCard`/`CardGridSkeleton`) instead of a
+  spinner.
+
 ## Project structure
 
 ```
@@ -78,11 +88,13 @@ src/
     useDebounce.js           shared debounce hook (+ tests)
   context/CarsProvider.jsx  fetches the car list once, shares it with both pages
   pages/
-    CarListPage.jsx           search/filters/grid/pagination
+    CarListPage.jsx           search/filters/grid/pagination/compare tray
     CarDetailPage.jsx         single car, deep-linkable
+    ComparePage.jsx           standalone /compare?ids= side-by-side view
     NotFound.jsx               404 / bad id
   components/                SearchBar, Filters, CarCard, CarGrid, Pagination,
-                              PriceRangeInput, FavoriteButton, LoadingState,
+                              PriceRangeInput, FavoriteButton, CompareTray,
+                              SkeletonCard, CardGridSkeleton, LoadingState,
                               ErrorState, EmptyState, ResultsCounter
   App.jsx / main.jsx          routes + BrowserRouter
 ```
