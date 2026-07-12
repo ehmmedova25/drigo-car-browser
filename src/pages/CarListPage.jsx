@@ -36,8 +36,6 @@ function CarListPage() {
   const [priceMinInput, setPriceMinInput] = useState(priceToInput(state.priceMin));
   const [priceMaxInput, setPriceMaxInput] = useState(priceToInput(state.priceMax));
 
-  // The URL can change from outside typing (back/forward, Reset, a pasted
-  // link) — keep the raw inputs in sync with it whenever that happens.
   useEffect(() => setSearchInput(state.search), [state.search]);
   useEffect(() => setPriceMinInput(priceToInput(state.priceMin)), [state.priceMin]);
   useEffect(() => setPriceMaxInput(priceToInput(state.priceMax)), [state.priceMax]);
@@ -46,19 +44,8 @@ function CarListPage() {
   const debouncedPriceMin = useDebounce(priceMinInput, 300);
   const debouncedPriceMax = useDebounce(priceMaxInput, 300);
 
-  // One consolidated effect/dispatch for every debounced field, so a single
-  // setSearchParams call carries all of them — see useFiltersState for why
-  // firing several dispatches in the same tick would clobber each other.
-  //
-  // Deliberately NOT depending on `dispatch`: React Router hands back a new
-  // setSearchParams (and therefore a new `dispatch`) on every URL change, so
-  // including it here re-fires this effect right after any other dispatch
-  // (e.g. Reset) — while debouncedPriceMax/etc. are still their pre-reset
-  // values (their own 300ms timers haven't caught up yet) — and silently
-  // re-applies the stale price/search a moment later. `dispatch` always
-  // performs the same operation regardless of its identity, so it's safe to
-  // omit; this effect should only re-run when the debounced values change.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // dispatch deliberately left out of deps — its identity changes with the URL,
+  // which would re-fire this using stale debounced values right after a reset
   useEffect(() => {
     dispatch({
       type: 'SET_DEBOUNCED_FILTERS',
@@ -92,9 +79,6 @@ function CarListPage() {
   const totalPages = Math.max(1, Math.ceil(filteredCars.length / PAGE_SIZE));
   const currentPage = Math.min(state.page, totalPages);
 
-  // An out-of-range page (e.g. a deep link to ?page=9 after filters narrow
-  // the results) gets corrected back into the URL, not just silently
-  // clamped for this one render.
   useEffect(() => {
     if (state.page !== currentPage) {
       dispatch({ type: 'SET_PAGE', value: currentPage });
@@ -105,11 +89,6 @@ function CarListPage() {
 
   function handleReset() {
     dispatch({ type: 'RESET' });
-    // If a debounced field (search/price) was typed into within the last
-    // 300ms, its value never made it into the URL yet, so state.search/
-    // priceMin/priceMax may already be at their default and the "sync from
-    // URL" effects above won't fire to clear the input. Clear the raw
-    // inputs directly so Reset is instant regardless of debounce timing.
     setSearchInput('');
     setPriceMinInput('');
     setPriceMaxInput('');

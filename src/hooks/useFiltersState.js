@@ -7,10 +7,7 @@ export function useFiltersState() {
 
   const state = useMemo(() => parseSearchParams(searchParams), [searchParams]);
 
-  // setSearchParams's functional-updater form is used (instead of closing
-  // over `state`) so that several dispatches queued in the same tick don't
-  // clobber each other — React Router does not merge same-tick updates the
-  // way React's setState queue does.
+  // functional updater so it always reduces from RR's latest params, not a closed-over `state`
   const dispatch = useCallback(
     (action) => {
       setSearchParams((prev) => toSearchParams(filtersReducer(parseSearchParams(prev), action)), {

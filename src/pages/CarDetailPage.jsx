@@ -16,9 +16,6 @@ function CarDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // A location "key" of "default" means this tab has no in-app history to
-  // go back to (a fresh load or a pasted deep link) — fall back to a plain
-  // link home instead of navigating out of the app.
   const canGoBack = location.key !== 'default';
 
   const backControl = canGoBack ? (

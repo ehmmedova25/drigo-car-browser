@@ -39,9 +39,6 @@ function isSameFilters(a, b) {
   );
 }
 
-// Any change to search/filters/sort resets the page back to 1. A no-op
-// change (e.g. re-picking the already-active sort) returns the same state
-// reference so it doesn't spuriously reset the page or trigger a URL write.
 function applyChange(state, partial) {
   const candidate = { ...state, ...partial };
   if (isSameFilters(state, candidate)) return state;
@@ -75,9 +72,6 @@ export function filtersReducer(state, action) {
       return applyChange(state, { favoritesOnly: action.value });
     case 'SET_PAGE':
       return state.page === action.value ? state : { ...state, page: action.value };
-    // Compare-tray selection is independent of filtering/sorting/pagination,
-    // so it deliberately does not go through applyChange — selecting a car
-    // to compare must never reset the page the user is looking at.
     case 'TOGGLE_COMPARE': {
       const inTray = state.compareIds.includes(action.value);
       if (inTray) {
