@@ -30,6 +30,7 @@ export function Filters({
   priceMax,
   onPriceMinChange,
   onPriceMaxChange,
+  onReset,
 }) {
   return (
     <div className={styles.filters}>
@@ -46,14 +47,17 @@ export function Filters({
 
       <div className={styles.filterField}>
         <span>Type</span>
-        <div className={styles.checkboxGroup}>
-          {TYPES.map((option) => (
-            <label key={option} className={styles.checkboxOption}>
-              <input type="checkbox" checked={types.includes(option)} onChange={() => onToggleType(option)} />
-              <span>{option}</span>
-            </label>
-          ))}
-        </div>
+        <details className={styles.typeDropdown}>
+          <summary>{types.length === 0 ? 'All types' : `${types.length} selected`}</summary>
+          <div className={styles.typePanel}>
+            {TYPES.map((option) => (
+              <label key={option} className={styles.checkboxOption}>
+                <input type="checkbox" checked={types.includes(option)} onChange={() => onToggleType(option)} />
+                <span>{option}</span>
+              </label>
+            ))}
+          </div>
+        </details>
       </div>
 
       <label className={styles.filterField}>
@@ -97,6 +101,10 @@ export function Filters({
         />
         <span>Favorites only</span>
       </label>
+
+      <button type="button" className={styles.resetButton} onClick={onReset}>
+        Reset filters
+      </button>
     </div>
   );
 }
