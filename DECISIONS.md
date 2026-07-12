@@ -2,16 +2,15 @@
 
 ## 1. Loading, error, and empty — how each triggers, and how Retry avoids stale UI
 
-`useCars()` wraps `getCars()` in a `{status, data, error}` state machine.
-`status` is `'loading'` the instant the effect runs, then becomes `'success'`
-or `'error'` depending on whether the fake API's ~800–1200ms timer rejects
-(~1 in 5 times). Both pages branch on `status` directly, so loading
-(skeleton cards), error (red banner + Retry), and empty (filters matched
-nothing, only reachable once `status === 'success'`) never overlap.
-`retry()` bumps a token in the effect's dependency array, which re-runs it
-and resets `status` to `'loading'` before the new request even starts — no
-frame where the old error is still on screen. A `cancelled` flag in the
-cleanup stops a slow, now-stale request from overwriting a newer result.
+`useCars()` wraps `getCars()` in a `{status, data, error}` state machine,
+`'loading'` the instant the effect runs, then `'success'` or `'error'`
+depending on whether the fake API's ~800–1200ms timer rejects (~1 in 5
+times). Both pages branch on `status`, so loading (skeleton cards), error
+(red banner + Retry), and empty (filters matched nothing, only reachable
+once `status === 'success'`) never overlap. `retry()` bumps a token in the
+effect's deps, which re-runs it and resets `status` to `'loading'` before
+the new request starts — no frame where the old error lingers. A `cancelled`
+flag in the cleanup stops a stale request from overwriting a newer result.
 
 ## 2. Reaching the detail page, deep links, and unknown ids
 
@@ -42,6 +41,16 @@ page to 1, unless nothing actually changed. Scattering that across nine
 handles it once, in `applyChange` — a new filter is one more `case`, not one
 more place to remember the page-reset rule.
 
+One honest caveat: `filtersReducer` is a reducer (pure `(state, action) =>
+state`, fully unit-tested), but I don't call React's `useReducer` hook on it
+— `useFiltersState` dispatches into it through `useSearchParams` instead
+(see Q5). I considered wiring it through `useReducer` directly, but that
+hook keeps its own state internally, which means either the URL or the
+reducer becomes a second copy that has to be kept in sync with the other —
+exactly the bug class in the Reset story below. Keeping the URL as the only
+copy and driving the reducer from `setSearchParams`'s updater avoided that
+by construction, which mattered more to me than using the hook literally.
+
 ## 5. Loading with filters already in the URL
 
 `useFiltersState` derives `state` from `useSearchParams()` via
@@ -64,8 +73,7 @@ debounced values change, not when the dispatcher's identity churns.
 
 ## 6. With one more day
 
-I'd add a `useCars.test.js` — the async hook is the one piece with no
-direct test coverage (I tested it manually with a mocked `Math.random`
-instead). Next would be extracting `CarListPage`'s block of `dispatch({...})`
-inline handlers into named callbacks; it works but reads noisier than the
-rest of the file.
+I'd add a `useCars.test.js` — the async hook has no direct test coverage
+(I tested it manually with a mocked `Math.random` instead). Next I'd extract
+`CarListPage`'s inline `dispatch({...})` handlers into named callbacks;
+it works but reads noisier than the rest of the file.
