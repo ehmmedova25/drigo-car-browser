@@ -1,0 +1,76 @@
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  background: var(--surface);
+}
+
+.block {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--border) 70%, transparent) 25%,
+    color-mix(in srgb, var(--border) 30%, transparent) 37%,
+    color-mix(in srgb, var(--border) 70%, transparent) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.title {
+  width: 60%;
+  height: 18px;
+  border-radius: 999px;
+}
+
+.chipRow {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  width: 64px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.image {
+  height: 140px;
+  border-radius: 14px;
+}
+
+.statRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat {
+  height: 58px;
+  border-radius: 14px;
+}
+
+.price {
+  width: 45%;
+  height: 22px;
+  border-radius: 999px;
+  margin-top: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
