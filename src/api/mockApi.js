@@ -116,6 +116,14 @@ export function getBookings(userEmail) {
   return simulate(() => readBookings().filter((booking) => booking.userEmail === userEmail));
 }
 
+// Every booking for one car, regardless of who made it — used by the
+// booking wizard to mark already-booked ranges and preview the overlap
+// check client-side. createBooking still re-checks server-side, since this
+// snapshot can go stale between reading it and submitting.
+export function getCarBookings(carId) {
+  return simulate(() => readBookings().filter((booking) => booking.carId === Number(carId)));
+}
+
 export function createBooking({ carId, startDate, endDate, driverName, userEmail }) {
   return simulate(() => {
     const bookings = readBookings();
