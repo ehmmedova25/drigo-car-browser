@@ -80,21 +80,35 @@
   color: var(--text);
 }
 
+.editButton,
 .cancelButton {
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid var(--border, #ddd);
   background: transparent;
-  color: #d33;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.editButton {
+  color: var(--text-h);
+}
+
+.editButton:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.cancelButton {
+  color: #d33;
 }
 
 .cancelButton:hover {
   background: rgba(211, 51, 51, 0.08);
 }
 
+.editButton:focus-visible,
 .cancelButton:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

@@ -5,12 +5,14 @@ import { useCarsContext } from '../context/CarsProvider';
 import { todayISO } from '../lib/dateUtils';
 import { carPhotos } from '../data/carPhotos';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EditBookingDialog } from '../components/EditBookingDialog';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
 import styles from './MyBookingsPage.module.css';
 
-// onCancelRequest is omitted for past bookings — there's nothing to cancel.
-function BookingRow({ booking, car, onCancelRequest }) {
+// onCancelRequest/onEditRequest are omitted for past bookings — there's
+// nothing to cancel or reschedule.
+function BookingRow({ booking, car, onCancelRequest, onEditRequest }) {
   return (
     <li className={styles.item}>
       {car && <img src={carPhotos[car.id]} alt="" className={styles.thumb} />}
@@ -22,6 +24,11 @@ function BookingRow({ booking, car, onCancelRequest }) {
           {booking.startDate} → {booking.endDate}
         </p>
       </div>
+      {onEditRequest && (
+        <button type="button" className={styles.editButton} onClick={() => onEditRequest(booking.id)}>
+          Edit dates
+        </button>
+      )}
       {onCancelRequest && (
         <button type="button" className={styles.cancelButton} onClick={() => onCancelRequest(booking.id)}>
           Cancel
@@ -32,9 +39,10 @@ function BookingRow({ booking, car, onCancelRequest }) {
 }
 
 export function MyBookingsPage() {
-  const { status, bookings, error, cancelBooking, reload } = useBookings();
+  const { status, bookings, error, cancelBooking, updateBooking, reload } = useBookings();
   const { data: cars } = useCarsContext();
   const [pendingCancelId, setPendingCancelId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const headingRef = useRef(null);
 
   useEffect(() => {
@@ -54,6 +62,8 @@ export function MyBookingsPage() {
     // on failure, and the success/error toast — nothing left to do here.
     await cancelBooking(id).catch(() => {});
   }
+
+  const editingBooking = editingId ? bookings.find((booking) => booking.id === editingId) : null;
 
   if (status === 'loading' && bookings.length === 0) {
     return (
@@ -84,7 +94,13 @@ export function MyBookingsPage() {
         ) : (
           <ul className={styles.list}>
             {upcoming.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} car={carsById.get(booking.carId)} onCancelRequest={setPendingCancelId} />
+              <BookingRow
+                key={booking.id}
+                booking={booking}
+                car={carsById.get(booking.carId)}
+                onCancelRequest={setPendingCancelId}
+                onEditRequest={setEditingId}
+              />
             ))}
           </ul>
         )}
@@ -111,6 +127,17 @@ export function MyBookingsPage() {
         onConfirm={handleConfirmCancel}
         onCancel={() => setPendingCancelId(null)}
       />
+
+      {editingBooking && (
+        <EditBookingDialog
+          booking={editingBooking}
+          onCancel={() => setEditingId(null)}
+          onSave={async (dates) => {
+            await updateBooking(editingBooking.id, dates);
+            setEditingId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
