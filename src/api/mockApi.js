@@ -2,6 +2,7 @@ import cars from '../data/cars.json';
 import seedBookings from '../data/bookings.json';
 import { filterCars, sortCars } from '../lib/carFilters';
 import { findOverlappingBooking } from '../lib/bookingOverlap';
+import { createCache } from '../lib/requestCache';
 
 const MIN_DELAY_MS = 600;
 const MAX_DELAY_MS = 1200;
@@ -45,6 +46,28 @@ function writeBookings(bookings) {
   localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(bookings));
 }
 
+// Keyed by JSON.stringify(query) / String(id) — see peekCars/peekCar below
+// for the synchronous, no-network read the UI uses to render a previously
+// seen page instantly while it revalidates in the background.
+const carsListCache = createCache();
+const carDetailCache = createCache();
+
+export function peekCars(query) {
+  return carsListCache.get(JSON.stringify(query));
+}
+
+export function peekCar(id) {
+  return carDetailCache.get(String(id));
+}
+
+// A booking changes what "available" means for its car, so anything cached
+// about that car (and, conservatively, every cached list — a list result
+// could be filtered to availableOnly) has to be treated as stale.
+function invalidateCarCaches(carId) {
+  carsListCache.clear();
+  carDetailCache.delete(String(carId));
+}
+
 /**
  * query: { search, transmission, types, seats, priceMin, priceMax, availableOnly,
  *          favoritesOnly, favoriteIds (array of ids), sort, page, pageSize }
@@ -74,7 +97,9 @@ export function getCars(query = {}) {
     const start = (page - 1) * pageSize;
     const items = sorted.slice(start, start + pageSize);
 
-    return { items, total: sorted.length, page, pageSize };
+    const result = { items, total: sorted.length, page, pageSize };
+    carsListCache.set(JSON.stringify(query), result);
+    return result;
   });
 }
 
@@ -82,6 +107,7 @@ export function getCar(id) {
   return simulate(() => {
     const car = cars.find((candidate) => candidate.id === Number(id));
     if (!car) throw new NotFoundError(`No car with id "${id}"`);
+    carDetailCache.set(String(id), car);
     return car;
   });
 }
@@ -107,6 +133,7 @@ export function createBooking({ carId, startDate, endDate, driverName, userEmail
       userEmail,
     };
     writeBookings([...bookings, booking]);
+    invalidateCarCaches(carId);
     return booking;
   });
 }
@@ -114,10 +141,12 @@ export function createBooking({ carId, startDate, endDate, driverName, userEmail
 export function cancelBooking(id) {
   return simulate(() => {
     const bookings = readBookings();
-    if (!bookings.some((booking) => booking.id === id)) {
+    const cancelled = bookings.find((booking) => booking.id === id);
+    if (!cancelled) {
       throw new Error(`No booking with id "${id}"`);
     }
     writeBookings(bookings.filter((booking) => booking.id !== id));
+    invalidateCarCaches(cancelled.carId);
     return { id };
   });
 }

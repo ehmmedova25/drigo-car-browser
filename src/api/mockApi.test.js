@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NotFoundError, cancelBooking, createBooking, getBookings, getCar, getCars } from './mockApi';
+import { NotFoundError, cancelBooking, createBooking, getBookings, getCar, getCars, peekCar, peekCars } from './mockApi';
 
 // Force the "no random failure" branch so these tests are deterministic;
 // the failure path itself is exercised separately below.
@@ -71,5 +71,48 @@ describe('createBooking / cancelBooking', () => {
     await expect(
       createBooking({ carId: 2, startDate: '2026-09-01', endDate: '2026-09-03', driverName: 'Bo', userEmail: 'bo@example.com' }),
     ).resolves.toBeTruthy();
+  });
+});
+
+describe('caching + invalidation', () => {
+  it('populates the cache for a query/id after a successful fetch', async () => {
+    const query = { transmission: 'Manual', page: 1, pageSize: 10, __marker: 'cache-test-1' };
+    expect(peekCars(query)).toBeUndefined();
+    const result = await getCars(query);
+    expect(peekCars(query)).toEqual(result);
+
+    expect(peekCar(7)).toBeUndefined();
+    const car = await getCar(7);
+    expect(peekCar(7)).toEqual(car);
+  });
+
+  it('clears the affected caches after a booking is created for that car', async () => {
+    const query = { page: 1, pageSize: 10, __marker: 'cache-test-2' };
+    await getCars(query);
+    await getCar(3);
+    expect(peekCars(query)).toBeDefined();
+    expect(peekCar(3)).toBeDefined();
+
+    await createBooking({ carId: 3, startDate: '2027-01-01', endDate: '2027-01-03', driverName: 'Ada', userEmail: 'ada@example.com' });
+
+    expect(peekCars(query)).toBeUndefined();
+    expect(peekCar(3)).toBeUndefined();
+  });
+
+  it('clears the affected caches after a booking is cancelled for that car', async () => {
+    const created = await createBooking({
+      carId: 4,
+      startDate: '2027-02-01',
+      endDate: '2027-02-03',
+      driverName: 'Ada',
+      userEmail: 'ada@example.com',
+    });
+    const query = { page: 1, pageSize: 10, __marker: 'cache-test-3' };
+    await getCars(query);
+    expect(peekCars(query)).toBeDefined();
+
+    await cancelBooking(created.id);
+
+    expect(peekCars(query)).toBeUndefined();
   });
 });
