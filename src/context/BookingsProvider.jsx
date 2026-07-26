@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useReducer } from 'react';
-import { cancelBooking as apiCancelBooking, createBooking as apiCreateBooking, getBookings } from '../api/mockApi';
+import {
+  cancelBooking as apiCancelBooking,
+  createBooking as apiCreateBooking,
+  getBookings,
+  updateBooking as apiUpdateBooking,
+} from '../api/mockApi';
 import { bookingsReducer, initialBookingsState } from '../state/bookingsReducer';
 import { useAuth } from './AuthProvider';
 import { useToast } from './ToastProvider';
@@ -68,8 +73,32 @@ export function BookingsProvider({ children }) {
     [state.bookings, addToast],
   );
 
+  const updateBooking = useCallback(
+    async (id, { startDate, endDate }) => {
+      const previous = state.bookings.find((booking) => booking.id === id);
+      if (!previous) throw new Error(`No booking with id "${id}"`);
+
+      // Optimistic: show the new dates immediately, roll back to `previous`
+      // if the server rejects them (e.g. someone else took that range in
+      // between).
+      dispatch({ type: 'REPLACE_BOOKING', tempId: id, booking: { ...previous, startDate, endDate } });
+
+      try {
+        const updated = await apiUpdateBooking(id, { startDate, endDate });
+        dispatch({ type: 'REPLACE_BOOKING', tempId: id, booking: updated });
+        addToast('Booking updated.', 'success');
+        return updated;
+      } catch (error) {
+        dispatch({ type: 'REPLACE_BOOKING', tempId: id, booking: previous });
+        addToast(error.message, 'error');
+        throw error;
+      }
+    },
+    [state.bookings, addToast],
+  );
+
   return (
-    <BookingsContext.Provider value={{ ...state, createBooking, cancelBooking, reload: load }}>
+    <BookingsContext.Provider value={{ ...state, createBooking, cancelBooking, updateBooking, reload: load }}>
       {children}
     </BookingsContext.Provider>
   );
