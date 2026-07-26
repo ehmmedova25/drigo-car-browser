@@ -9,6 +9,34 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Floats over the hero's own dark background instead of sitting in a
+   separate white strip above it — position: absolute takes it out of
+   flow, so the hero section right below moves up to fill the gap. */
+.overHero {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  background: transparent;
+  border-bottom: none;
+}
+
+.overHero .brand,
+.overHero .nav a,
+.overHero .greeting {
+  color: #ffffff;
+}
+
+.overHero .signOut {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+}
+
+.overHero .signOut:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .brand {
   font-weight: 800;
   font-size: 18px;

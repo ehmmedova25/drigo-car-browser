@@ -1,10 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthProvider';
 import styles from './AppHeader.module.css';
 
 export function AppHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  // The home page has its own dark hero banner right underneath — sit on
+  // top of it there (transparent, light text) instead of stacking a second,
+  // separate white bar above it.
+  const isOverHero = useLocation().pathname === '/';
 
   function handleSignOut() {
     signOut();
@@ -12,7 +16,7 @@ export function AppHeader() {
   }
 
   return (
-    <header className={styles.header}>
+    <header className={[styles.header, isOverHero && styles.overHero].filter(Boolean).join(' ')}>
       <Link to="/" className={styles.brand}>
         Drigo
       </Link>

@@ -20,7 +20,9 @@
   position: relative;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 28px 16px 72px;
+  /* Extra top padding clears AppHeader, which floats over this section
+     (position: absolute) instead of sitting in its own bar above it. */
+  padding: 88px 16px 72px;
   display: flex;
   align-items: center;
   gap: 24px;
