@@ -99,7 +99,8 @@
   width: 100%;
   max-width: 140px;
   height: 84px;
-  object-fit: cover;
+  object-fit: contain;
+  background: #ffffff;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: #ffffff;
