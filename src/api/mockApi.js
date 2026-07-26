@@ -146,6 +146,26 @@ export function createBooking({ carId, startDate, endDate, driverName, userEmail
   });
 }
 
+export function updateBooking(id, { startDate, endDate }) {
+  return simulate(() => {
+    const bookings = readBookings();
+    const existing = bookings.find((booking) => booking.id === id);
+    if (!existing) {
+      throw new Error(`No booking with id "${id}"`);
+    }
+
+    const conflict = findOverlappingBooking(bookings, existing.carId, startDate, endDate, { excludeId: id });
+    if (conflict) {
+      throw new Error(`This car is already booked from ${conflict.startDate} to ${conflict.endDate}.`);
+    }
+
+    const updated = { ...existing, startDate, endDate };
+    writeBookings(bookings.map((booking) => (booking.id === id ? updated : booking)));
+    invalidateCarCaches(existing.carId);
+    return updated;
+  });
+}
+
 export function cancelBooking(id) {
   return simulate(() => {
     const bookings = readBookings();

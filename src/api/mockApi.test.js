@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NotFoundError, cancelBooking, createBooking, getBookings, getCar, getCars, peekCar, peekCars } from './mockApi';
+import { NotFoundError, cancelBooking, createBooking, getBookings, getCar, getCars, peekCar, peekCars, updateBooking } from './mockApi';
 
 // Force the "no random failure" branch so these tests are deterministic;
 // the failure path itself is exercised separately below.
@@ -71,6 +71,50 @@ describe('createBooking / cancelBooking', () => {
     await expect(
       createBooking({ carId: 2, startDate: '2026-09-01', endDate: '2026-09-03', driverName: 'Bo', userEmail: 'bo@example.com' }),
     ).resolves.toBeTruthy();
+  });
+});
+
+describe('updateBooking', () => {
+  it('changes the dates on the same booking id', async () => {
+    const created = await createBooking({
+      carId: 5,
+      startDate: '2027-03-01',
+      endDate: '2027-03-03',
+      driverName: 'Ada',
+      userEmail: 'ada@example.com',
+    });
+
+    const updated = await updateBooking(created.id, { startDate: '2027-03-05', endDate: '2027-03-08' });
+
+    expect(updated.id).toBe(created.id);
+    expect(updated.startDate).toBe('2027-03-05');
+    expect(updated.endDate).toBe('2027-03-08');
+  });
+
+  it('rejects new dates that overlap a different booking for the same car', async () => {
+    await createBooking({ carId: 6, startDate: '2027-04-10', endDate: '2027-04-15', driverName: 'Bo', userEmail: 'bo@example.com' });
+    const mine = await createBooking({
+      carId: 6,
+      startDate: '2027-05-01',
+      endDate: '2027-05-03',
+      driverName: 'Ada',
+      userEmail: 'ada@example.com',
+    });
+
+    await expect(updateBooking(mine.id, { startDate: '2027-04-12', endDate: '2027-04-14' })).rejects.toThrow(/already booked/);
+  });
+
+  it('does not reject against its own current dates (excludeId)', async () => {
+    const created = await createBooking({
+      carId: 7,
+      startDate: '2027-06-01',
+      endDate: '2027-06-04',
+      driverName: 'Ada',
+      userEmail: 'ada@example.com',
+    });
+
+    // Same dates, re-submitted — would look like a self-overlap without excludeId.
+    await expect(updateBooking(created.id, { startDate: '2027-06-01', endDate: '2027-06-04' })).resolves.toBeTruthy();
   });
 });
 
