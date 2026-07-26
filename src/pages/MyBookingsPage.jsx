@@ -3,15 +3,18 @@ import { Link } from 'react-router-dom';
 import { useBookings } from '../context/BookingsProvider';
 import { useCarsContext } from '../context/CarsProvider';
 import { todayISO } from '../lib/dateUtils';
+import { carPhotos } from '../data/carPhotos';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
 import styles from './MyBookingsPage.module.css';
 
+// onCancelRequest is omitted for past bookings — there's nothing to cancel.
 function BookingRow({ booking, car, onCancelRequest }) {
   return (
     <li className={styles.item}>
-      <div>
+      {car && <img src={carPhotos[car.id]} alt="" className={styles.thumb} />}
+      <div className={styles.itemInfo}>
         <p className={styles.carName}>
           {car ? <Link to={`/cars/${car.id}`}>{car.name}</Link> : `Car #${booking.carId}`}
         </p>
@@ -19,9 +22,11 @@ function BookingRow({ booking, car, onCancelRequest }) {
           {booking.startDate} → {booking.endDate}
         </p>
       </div>
-      <button type="button" className={styles.cancelButton} onClick={() => onCancelRequest(booking.id)}>
-        Cancel
-      </button>
+      {onCancelRequest && (
+        <button type="button" className={styles.cancelButton} onClick={() => onCancelRequest(booking.id)}>
+          Cancel
+        </button>
+      )}
     </li>
   );
 }
@@ -92,14 +97,7 @@ export function MyBookingsPage() {
         ) : (
           <ul className={styles.list}>
             {past.map((booking) => (
-              <li key={booking.id} className={styles.item}>
-                <div>
-                  <p className={styles.carName}>{carsById.get(booking.carId)?.name ?? `Car #${booking.carId}`}</p>
-                  <p className={styles.dates}>
-                    {booking.startDate} → {booking.endDate}
-                  </p>
-                </div>
-              </li>
+              <BookingRow key={booking.id} booking={booking} car={carsById.get(booking.carId)} />
             ))}
           </ul>
         )}
