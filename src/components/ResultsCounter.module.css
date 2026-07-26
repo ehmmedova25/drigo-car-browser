@@ -7,3 +7,8 @@
 .resultsCounter strong {
   color: var(--text-h);
 }
+
+.updating {
+  color: var(--text-muted, #888);
+  font-style: italic;
+}

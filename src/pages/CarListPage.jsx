@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCarsQuery } from '../hooks/useCarsQuery';
 import { useCarsContext } from '../context/CarsProvider';
 import { useFiltersState } from '../hooks/useFiltersState';
 import { useFavorites } from '../hooks/useFavorites';
 import { useDebounce } from '../hooks/useDebounce';
-import { filterCars, sortCars } from '../lib/carFilters';
 import { SearchBar } from '../components/SearchBar';
 import { Filters } from '../components/Filters';
 import { CarGrid } from '../components/CarGrid';
@@ -28,9 +28,11 @@ function inputToPrice(value) {
 }
 
 function CarListPage() {
-  const { status, data: cars, error, retry } = useCarsContext();
   const { state, dispatch } = useFiltersState();
   const { favoriteIds, isFavorite, toggleFavorite } = useFavorites();
+  // The compare tray can hold cars from pages you're no longer on, so it
+  // needs the full (small, 12-car) catalog, separate from the paginated query.
+  const { data: allCars } = useCarsContext();
 
   const [searchInput, setSearchInput] = useState(state.search);
   const [priceMinInput, setPriceMinInput] = useState(priceToInput(state.priceMin));
@@ -60,9 +62,11 @@ function CarListPage() {
     toolbarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const filteredCars = useMemo(() => {
-    if (!cars) return [];
-    const filters = {
+  // Only send favoriteIds to the "server" when they actually affect the
+  // result, and in a stable sort order — otherwise toggling an unrelated
+  // favorite would change the query's JSON key and trigger a needless refetch.
+  const query = useMemo(
+    () => ({
       search: state.search,
       transmission: state.transmission,
       types: state.types,
@@ -71,21 +75,26 @@ function CarListPage() {
       priceMin: state.priceMin,
       priceMax: state.priceMax,
       favoritesOnly: state.favoritesOnly,
-      favoriteIds,
-    };
-    return sortCars(filterCars(cars, filters), state.sort);
-  }, [cars, state, favoriteIds]);
+      favoriteIds: state.favoritesOnly ? [...favoriteIds].sort((a, b) => a - b) : [],
+      sort: state.sort,
+      page: state.page,
+      pageSize: PAGE_SIZE,
+    }),
+    [state, favoriteIds],
+  );
 
-  const totalPages = Math.max(1, Math.ceil(filteredCars.length / PAGE_SIZE));
-  const currentPage = Math.min(state.page, totalPages);
+  const { data, error, isFetching, retry } = useCarsQuery(query);
 
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+
+  // The requested page can be past the end once filters shrink the result
+  // set (e.g. you were on page 3, then a filter leaves only 1 page) — snap
+  // back to the last real page instead of rendering an empty page.
   useEffect(() => {
-    if (state.page !== currentPage) {
-      dispatch({ type: 'SET_PAGE', value: currentPage });
+    if (data && state.page > totalPages) {
+      dispatch({ type: 'SET_PAGE', value: totalPages });
     }
-  }, [state.page, currentPage, dispatch]);
-
-  const pagedCars = filteredCars.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  }, [data, state.page, totalPages, dispatch]);
 
   function handleReset() {
     dispatch({ type: 'RESET' });
@@ -142,27 +151,32 @@ function CarListPage() {
           />
         </div>
 
-        {status === 'loading' && <CardGridSkeleton count={PAGE_SIZE} />}
+        {!data && !error && <CardGridSkeleton count={PAGE_SIZE} />}
 
-        {status === 'error' && <ErrorState message={error.message} onRetry={retry} />}
+        {!data && error && <ErrorState message={error.message} onRetry={retry} />}
 
-        {status === 'success' && (
+        {data && (
           <>
-            <ResultsCounter shown={filteredCars.length} total={cars.length} />
+            <ResultsCounter shown={data.items.length} total={data.total} isUpdating={isFetching} />
 
-            {filteredCars.length === 0 ? (
+            {/* A background refetch (new filter/page) failed, but we still have the
+                previous page's results to show — surface the error without
+                throwing the list away. */}
+            {error && <ErrorState message={error.message} onRetry={retry} />}
+
+            {data.items.length === 0 ? (
               <EmptyState message={emptyMessage} onReset={handleReset} />
             ) : (
               <>
                 <CarGrid
-                  cars={pagedCars}
+                  cars={data.items}
                   isFavorite={isFavorite}
                   onToggleFavorite={toggleFavorite}
                   compareIds={state.compareIds}
                   onToggleCompare={(id) => dispatch({ type: 'TOGGLE_COMPARE', value: id })}
                 />
                 <Pagination
-                  page={currentPage}
+                  page={state.page}
                   totalPages={totalPages}
                   onPageChange={(page) => dispatch({ type: 'SET_PAGE', value: page })}
                 />
@@ -172,10 +186,10 @@ function CarListPage() {
         )}
       </div>
 
-      {status === 'success' && (
+      {data && allCars && (
         <CompareTray
           compareIds={state.compareIds}
-          cars={cars}
+          cars={allCars}
           onRemove={(id) => dispatch({ type: 'TOGGLE_COMPARE', value: id })}
           onClear={() => dispatch({ type: 'CLEAR_COMPARE' })}
         />
