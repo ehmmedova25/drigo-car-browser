@@ -1,0 +1,34 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthProvider';
+import styles from './AppHeader.module.css';
+
+export function AppHeader() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  function handleSignOut() {
+    signOut();
+    navigate('/');
+  }
+
+  return (
+    <header className={styles.header}>
+      <Link to="/" className={styles.brand}>
+        Drigo
+      </Link>
+      <nav className={styles.nav} aria-label="Account">
+        {user ? (
+          <>
+            <Link to="/bookings">My bookings</Link>
+            <span className={styles.greeting}>Hi, {user.name}</span>
+            <button type="button" className={styles.signOut} onClick={handleSignOut}>
+              Sign out
+            </button>
+          </>
+        ) : (
+          <Link to="/sign-in">Sign in</Link>
+        )}
+      </nav>
+    </header>
+  );
+}
