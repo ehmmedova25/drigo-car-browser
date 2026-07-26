@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useCarsContext } from '../context/CarsProvider';
+import { NotFoundError } from '../api/mockApi';
+import { useCar } from '../hooks/useCar';
 import { useFavorites } from '../hooks/useFavorites';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { SeatsIcon, AvailabilityIcon } from '../components/icons';
@@ -11,7 +12,7 @@ import styles from './CarDetailPage.module.css';
 
 function CarDetailPage() {
   const { id } = useParams();
-  const { status, data: cars, error, retry } = useCarsContext();
+  const { status, data: car, error, retry } = useCar(id);
   const { isFavorite, toggleFavorite } = useFavorites();
   const location = useLocation();
   const navigate = useNavigate();
@@ -38,18 +39,15 @@ function CarDetailPage() {
   }
 
   if (status === 'error') {
+    if (error instanceof NotFoundError) {
+      return <NotFound message={`We couldn't find a car with id "${id}".`} />;
+    }
     return (
       <div className={styles.page}>
         {backControl}
         <ErrorState message={error.message} onRetry={retry} />
       </div>
     );
-  }
-
-  const car = cars.find((c) => c.id === Number(id));
-
-  if (!car) {
-    return <NotFound message={`We couldn't find a car with id "${id}".`} />;
   }
 
   return (
