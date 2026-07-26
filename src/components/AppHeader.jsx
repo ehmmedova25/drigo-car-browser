@@ -18,7 +18,7 @@ export function AppHeader() {
   return (
     <header className={[styles.header, isOverHero && styles.overHero].filter(Boolean).join(' ')}>
       <Link to="/" className={styles.brand}>
-        Drigo
+        {isOverHero ? <img src="/drigo-logo.svg" alt="Drigo" className={styles.brandLogo} /> : 'Drigo'}
       </Link>
       <nav className={styles.nav} aria-label="Account">
         {user ? (

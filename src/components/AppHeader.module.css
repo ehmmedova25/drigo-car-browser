@@ -22,6 +22,11 @@
   border-bottom: none;
 }
 
+.brandLogo {
+  height: 22px;
+  display: block;
+}
+
 .overHero .brand,
 .overHero .nav a,
 .overHero .greeting {
@@ -38,6 +43,8 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
   font-weight: 800;
   font-size: 18px;
   color: var(--text-h);
