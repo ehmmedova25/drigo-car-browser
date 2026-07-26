@@ -95,6 +95,25 @@ booking and asserts the inline conflict message — the overlap rule itself
 is unit-tested, but the full UI path for a *rejected* booking currently
 isn't exercised end-to-end the way the successful path is.
 
+### Stretch: availability calendar + editing a booking
+
+Added both optional stretch items after the core checklist was solid.
+`DateRangePicker` got a `readOnly` mode (every day disabled, no selection,
+but open days styled normally instead of looking greyed-out) and is reused
+on the car detail page to show booked ranges — no new component needed.
+Editing a booking (`EditBookingDialog`) reuses the same calendar and
+`validateDateRange`, pre-filled with the booking's current dates and
+excluding the booking itself from its own overlap check
+(`findOverlappingBooking`'s `excludeId`) — otherwise its current range
+would look like a conflict with itself. It calls a new
+`mockApi.updateBooking(id, dates)` (same overlap-check-then-write shape as
+`createBooking`) through `BookingsProvider.updateBooking`, which is
+optimistic with rollback like create/cancel already are, and shows a
+"Checking availability…" indicator while `useCarBookings` revalidates in
+the background rather than hiding the calendar. Manually testing this
+surfaced a real gap — the dialog had no way to retry a failed availability
+check — which I fixed rather than leaving as a known issue.
+
 ## Week 2
 
 ## 1. Loading, error, and empty — how each triggers, and how Retry avoids stale UI

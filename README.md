@@ -63,6 +63,20 @@ and exits — this is what a clean clone needs to pass.
   success/error feedback, and a global error boundary
   (`src/components/ErrorBoundary.jsx`).
 
+### Stretch
+
+- **Availability calendar on the car detail page** — `DateRangePicker` gets
+  a `readOnly` mode (every day disabled, no selection) and is reused there
+  to show booked ranges, fed by the same `useCarBookings` hook the wizard
+  uses.
+- **Edit an existing booking's dates** — `EditBookingDialog`
+  (`src/components/EditBookingDialog.jsx`), reachable from My Bookings.
+  Same calendar/validation as the wizard, with the booking's own current
+  dates excluded from its own overlap check. Shows a background
+  "Checking availability…" indicator while it revalidates, backed by
+  `BookingsProvider.updateBooking` (optimistic, with rollback) and
+  `mockApi.updateBooking`.
+
 See `DECISIONS.md` for the reasoning behind the trickier parts (the race
 condition the stale-result guard fixes, the cache invalidation strategy,
 the overlap rule, the state split).
@@ -121,8 +135,8 @@ src/
     cars.json               the given dataset, values not changed
     bookings.json            seed bookings, values not changed
     carPhotos.js             id -> local image path
-  api/mockApi.js             getCars/getCar/getBookings/createBooking/cancelBooking
-                              (delay + random failure + localStorage + caching)
+  api/mockApi.js             getCars/getCar/getBookings/createBooking/cancelBooking/
+                              updateBooking (delay + random failure + localStorage + caching)
   lib/
     carFilters.js             pure filter/sort functions (+ tests)
     bookingOverlap.js          pure overlap check (+ tests)
@@ -152,11 +166,11 @@ src/
     MyBookingsPage.jsx            Upcoming/Past, cancel with confirm
     NotFound.jsx                  404 / bad id
   components/                  RequireAuth, DateRangePicker, ConfirmDialog,
-                                ToastViewport, ErrorBoundary, AppHeader,
-                                SearchBar, Filters, CarCard, CarGrid, Pagination,
-                                PriceRangeInput, FavoriteButton, CompareTray,
-                                SkeletonCard, CardGridSkeleton, LoadingState,
-                                ErrorState, EmptyState, ResultsCounter
+                                EditBookingDialog, ToastViewport, ErrorBoundary,
+                                AppHeader, SearchBar, Filters, CarCard, CarGrid,
+                                Pagination, PriceRangeInput, FavoriteButton,
+                                CompareTray, SkeletonCard, CardGridSkeleton,
+                                LoadingState, ErrorState, EmptyState, ResultsCounter
   App.jsx / main.jsx            routes + providers + BrowserRouter + ErrorBoundary
 ```
 
