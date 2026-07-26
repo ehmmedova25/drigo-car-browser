@@ -1,10 +1,10 @@
 import styles from './LoadingState.module.css';
 
-export function LoadingState() {
+export function LoadingState({ message = 'Loading cars…' }) {
   return (
     <div className={styles.loadingState} role="status" aria-live="polite">
       <span className={styles.spinner} aria-hidden="true" />
-      <p>Loading cars…</p>
+      <p>{message}</p>
     </div>
   );
 }

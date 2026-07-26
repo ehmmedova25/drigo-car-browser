@@ -99,6 +99,12 @@ function CarDetailPage() {
               ${car.pricePerDay} <span>/ day</span>
             </span>
           </div>
+
+          {car.available && (
+            <Link to={`/cars/${car.id}/book`} className={styles.bookButton}>
+              Book this car
+            </Link>
+          )}
         </div>
       </div>
     </div>
