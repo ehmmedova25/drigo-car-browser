@@ -6,6 +6,10 @@
   color: var(--text);
 }
 
+.notFound:focus {
+  outline: none;
+}
+
 .code {
   font-size: 48px;
   font-weight: 800;

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCarsContext } from '../context/CarsProvider';
 import { useFavorites } from '../hooks/useFavorites';
@@ -31,6 +32,11 @@ function ComparePage() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const pageRef = useRef(null);
+  useEffect(() => {
+    pageRef.current?.focus();
+  }, []);
+
   const canGoBack = location.key !== 'default';
   const backControl = canGoBack ? (
     <button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
@@ -44,7 +50,7 @@ function ComparePage() {
 
   if (status === 'loading') {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef} tabIndex={-1}>
         {backControl}
         <LoadingState />
       </div>
@@ -53,7 +59,7 @@ function ComparePage() {
 
   if (status === 'error') {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef} tabIndex={-1}>
         {backControl}
         <ErrorState message={error.message} onRetry={retry} />
       </div>
@@ -65,7 +71,7 @@ function ComparePage() {
 
   if (selectedCars.length < 2) {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef} tabIndex={-1}>
         {backControl}
         <div className={styles.notEnough}>
           <p>Pick at least 2 cars from the list to compare them here.</p>
@@ -78,7 +84,7 @@ function ComparePage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={pageRef} tabIndex={-1}>
       {backControl}
       <h1 className={styles.title}>Compare cars</h1>
 

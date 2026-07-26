@@ -59,8 +59,16 @@ function CarListPage() {
 
   const toolbarRef = useRef(null);
   function scrollToToolbar() {
-    toolbarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    toolbarRef.current?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
+
+  const headingRef = useRef(null);
+  // Runs once on mount (navigating here), not on every filter/page change —
+  // this component doesn't unmount between those, only between route changes.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   // Only send favoriteIds to the "server" when they actually affect the
   // result, and in a stable sort order — otherwise toggling an unrelated
@@ -115,7 +123,9 @@ function CarListPage() {
           <div className={styles.heroText}>
             <img src="/drigo-logo.svg" alt="Drigo" className={styles.heroLogo} />
             <p className={styles.heroEyebrow}>Search your</p>
-            <h1 className={styles.heroTitle}>Car Browser</h1>
+            <h1 ref={headingRef} tabIndex={-1} className={styles.heroTitle}>
+              Car Browser
+            </h1>
             <p className={styles.heroSubtitle}>Search, filter, and sort available rental cars.</p>
             <button type="button" className={styles.heroCta} onClick={scrollToToolbar}>
               Get Started

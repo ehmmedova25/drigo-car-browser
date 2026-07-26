@@ -4,6 +4,10 @@
   padding: 24px 16px 64px;
 }
 
+.page:focus {
+  outline: none;
+}
+
 .bookButton {
   display: inline-block;
   margin-top: 16px;

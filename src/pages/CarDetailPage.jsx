@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { NotFoundError } from '../api/mockApi';
 import { useCar } from '../hooks/useCar';
@@ -19,6 +20,14 @@ function CarDetailPage() {
 
   const canGoBack = location.key !== 'default';
 
+  const pageRef = useRef(null);
+  // Keyed on `id`, not mount: navigating from one car's detail page to
+  // another reuses this same component instance (the route pattern
+  // doesn't change), so a mount-only effect would miss it.
+  useEffect(() => {
+    pageRef.current?.focus();
+  }, [id]);
+
   const backControl = canGoBack ? (
     <button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
       ← Back to results
@@ -31,7 +40,7 @@ function CarDetailPage() {
 
   if (status === 'loading') {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef} tabIndex={-1}>
         {backControl}
         <LoadingState />
       </div>
@@ -43,7 +52,7 @@ function CarDetailPage() {
       return <NotFound message={`We couldn't find a car with id "${id}".`} />;
     }
     return (
-      <div className={styles.page}>
+      <div className={styles.page} ref={pageRef} tabIndex={-1}>
         {backControl}
         <ErrorState message={error.message} onRetry={retry} />
       </div>
@@ -51,7 +60,7 @@ function CarDetailPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={pageRef} tabIndex={-1}>
       {backControl}
 
       <div className={styles.detailCard}>
