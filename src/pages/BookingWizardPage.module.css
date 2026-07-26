@@ -16,19 +16,104 @@
   text-decoration: underline;
 }
 
-.stepper {
+.card {
+  background: var(--surface, #fff);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.carSummary {
   display: flex;
-  gap: 16px;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 24px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border, #eee);
+}
+
+.carThumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: var(--bg, #f7f6fb);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.carName {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.carPrice {
+  margin: 2px 0 0;
   font-size: 13px;
   color: var(--text);
 }
 
-.activeStep {
+.stepper {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.step:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border, #ddd);
+  margin: 0 8px;
+}
+
+.stepDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--bg, #f0f0f3);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepDotDone {
+  background: rgba(124, 92, 255, 0.15);
+  color: var(--accent);
+}
+
+.stepDotActive {
+  background: linear-gradient(135deg, #7c5cff, var(--accent));
+  color: white;
+}
+
+.stepLabel {
+  display: none;
+}
+
+.stepLabelActive {
   font-weight: 700;
   color: var(--text-h);
+}
+
+@media (min-width: 480px) {
+  .stepLabel {
+    display: inline;
+  }
 }
 
 .heading {

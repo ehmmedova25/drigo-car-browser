@@ -10,6 +10,7 @@ import { calculatePrice } from '../lib/pricing';
 import { DateRangePicker } from '../components/DateRangePicker';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
+import { carPhotos } from '../data/carPhotos';
 import { NotFound } from './NotFound';
 import styles from './BookingWizardPage.module.css';
 
@@ -113,106 +114,122 @@ export function BookingWizardPage() {
         ← Back to {car.data.name}
       </Link>
 
-      <ol className={styles.stepper} aria-label="Booking steps">
-        {STEPS.map((label, index) => (
-          <li key={label} aria-current={index === step ? 'step' : undefined} className={index === step ? styles.activeStep : undefined}>
-            {index + 1}. {label}
-          </li>
-        ))}
-      </ol>
-
-      {step === 0 && (
-        <section aria-labelledby="wizard-heading">
-          <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
-            Choose your dates
-          </h1>
-          <DateRangePicker startDate={dates.startDate} endDate={dates.endDate} bookings={carBookings.data} onSelect={setDates} />
-          <FieldError>{dateErrors.startDate}</FieldError>
-          <FieldError>{dateErrors.endDate}</FieldError>
-          <FieldError>{dateErrors.range}</FieldError>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} disabled={!dateRangeValid} onClick={() => setStep(1)}>
-              Next
-            </button>
+      <div className={styles.card}>
+        <div className={styles.carSummary}>
+          <img src={carPhotos[car.data.id]} alt="" className={styles.carThumb} />
+          <div>
+            <p className={styles.carName}>{car.data.name}</p>
+            <p className={styles.carPrice}>${car.data.pricePerDay} / day</p>
           </div>
-        </section>
-      )}
+        </div>
 
-      {step === 1 && (
-        <section aria-labelledby="wizard-heading">
-          <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
-            Driver details
-          </h1>
+        <ol className={styles.stepper} aria-label="Booking steps">
+          {STEPS.map((label, index) => (
+            <li key={label} aria-current={index === step ? 'step' : undefined} className={styles.step}>
+              <span className={[styles.stepDot, index <= step && styles.stepDotDone, index === step && styles.stepDotActive]
+                .filter(Boolean)
+                .join(' ')}
+              >
+                {index + 1}
+              </span>
+              <span className={index === step ? styles.stepLabelActive : styles.stepLabel}>{label}</span>
+            </li>
+          ))}
+        </ol>
 
-          <label className={styles.field}>
-            <span>Full name</span>
-            <input
-              type="text"
-              value={driver.name}
-              onChange={(event) => setDriver((prev) => ({ ...prev, name: event.target.value }))}
-              aria-invalid={Boolean(driverErrors.name)}
-            />
-            <FieldError>{driverErrors.name}</FieldError>
-          </label>
+        {step === 0 && (
+          <section aria-labelledby="wizard-heading">
+            <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
+              Choose your dates
+            </h1>
+            <DateRangePicker startDate={dates.startDate} endDate={dates.endDate} bookings={carBookings.data} onSelect={setDates} />
+            <FieldError>{dateErrors.startDate}</FieldError>
+            <FieldError>{dateErrors.endDate}</FieldError>
+            <FieldError>{dateErrors.range}</FieldError>
+            <div className={styles.actions}>
+              <button type="button" className={styles.primary} disabled={!dateRangeValid} onClick={() => setStep(1)}>
+                Next
+              </button>
+            </div>
+          </section>
+        )}
 
-          <label className={styles.field}>
-            <span>Email</span>
-            <input
-              type="email"
-              value={driver.email}
-              onChange={(event) => setDriver((prev) => ({ ...prev, email: event.target.value }))}
-              aria-invalid={Boolean(driverErrors.email)}
-            />
-            <FieldError>{driverErrors.email}</FieldError>
-          </label>
+        {step === 1 && (
+          <section aria-labelledby="wizard-heading">
+            <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
+              Driver details
+            </h1>
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={() => setStep(0)}>
-              Back
-            </button>
-            <button type="button" className={styles.primary} disabled={!driverValid} onClick={() => setStep(2)}>
-              Next
-            </button>
-          </div>
-        </section>
-      )}
+            <label className={styles.field}>
+              <span>Full name</span>
+              <input
+                type="text"
+                value={driver.name}
+                onChange={(event) => setDriver((prev) => ({ ...prev, name: event.target.value }))}
+                aria-invalid={Boolean(driverErrors.name)}
+              />
+              <FieldError>{driverErrors.name}</FieldError>
+            </label>
 
-      {step === 2 && price && (
-        <section aria-labelledby="wizard-heading">
-          <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
-            Review &amp; confirm
-          </h1>
+            <label className={styles.field}>
+              <span>Email</span>
+              <input
+                type="email"
+                value={driver.email}
+                onChange={(event) => setDriver((prev) => ({ ...prev, email: event.target.value }))}
+                aria-invalid={Boolean(driverErrors.email)}
+              />
+              <FieldError>{driverErrors.email}</FieldError>
+            </label>
 
-          <dl className={styles.summary}>
-            <dt>Car</dt>
-            <dd>{car.data.name}</dd>
-            <dt>Dates</dt>
-            <dd>
-              {dates.startDate} → {dates.endDate} ({price.nights} nights)
-            </dd>
-            <dt>Driver</dt>
-            <dd>
-              {driver.name} · {driver.email}
-            </dd>
-            <dt>Price</dt>
-            <dd>
-              {price.nights} × ${price.pricePerDay} = ${price.subtotal}, + ${price.serviceFee} service fee ={' '}
-              <strong>${price.total}</strong>
-            </dd>
-          </dl>
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} onClick={() => setStep(0)}>
+                Back
+              </button>
+              <button type="button" className={styles.primary} disabled={!driverValid} onClick={() => setStep(2)}>
+                Next
+              </button>
+            </div>
+          </section>
+        )}
 
-          <FieldError>{submitError}</FieldError>
+        {step === 2 && price && (
+          <section aria-labelledby="wizard-heading">
+            <h1 id="wizard-heading" ref={headingRef} tabIndex={-1} className={styles.heading}>
+              Review &amp; confirm
+            </h1>
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={() => setStep(1)} disabled={submitting}>
-              Back
-            </button>
-            <button type="button" className={styles.primary} onClick={handleConfirm} disabled={submitting}>
-              {submitting ? 'Booking…' : 'Confirm booking'}
-            </button>
-          </div>
-        </section>
-      )}
+            <dl className={styles.summary}>
+              <dt>Car</dt>
+              <dd>{car.data.name}</dd>
+              <dt>Dates</dt>
+              <dd>
+                {dates.startDate} → {dates.endDate} ({price.nights} nights)
+              </dd>
+              <dt>Driver</dt>
+              <dd>
+                {driver.name} · {driver.email}
+              </dd>
+              <dt>Price</dt>
+              <dd>
+                {price.nights} × ${price.pricePerDay} = ${price.subtotal}, + ${price.serviceFee} service fee ={' '}
+                <strong>${price.total}</strong>
+              </dd>
+            </dl>
+
+            <FieldError>{submitError}</FieldError>
+
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} onClick={() => setStep(1)} disabled={submitting}>
+                Back
+              </button>
+              <button type="button" className={styles.primary} onClick={handleConfirm} disabled={submitting}>
+                {submitting ? 'Booking…' : 'Confirm booking'}
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
