@@ -2,11 +2,13 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { NotFoundError } from '../api/mockApi';
 import { useCar } from '../hooks/useCar';
+import { useCarBookings } from '../hooks/useCarBookings';
 import { useFavorites } from '../hooks/useFavorites';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { SeatsIcon, AvailabilityIcon } from '../components/icons';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
+import { DateRangePicker } from '../components/DateRangePicker';
 import { carPhotos } from '../data/carPhotos';
 import { NotFound } from './NotFound';
 import styles from './CarDetailPage.module.css';
@@ -14,6 +16,7 @@ import styles from './CarDetailPage.module.css';
 function CarDetailPage() {
   const { id } = useParams();
   const { status, data: car, error, retry } = useCar(id);
+  const carBookings = useCarBookings(id);
   const { isFavorite, toggleFavorite } = useFavorites();
   const location = useLocation();
   const navigate = useNavigate();
@@ -116,6 +119,14 @@ function CarDetailPage() {
           )}
         </div>
       </div>
+
+      {car.available && carBookings.status === 'success' && (
+        <div className={styles.availabilityCard}>
+          <h2 className={styles.availabilityTitle}>Availability</h2>
+          <p className={styles.availabilityHint}>Dates already booked by someone else are crossed out.</p>
+          <DateRangePicker bookings={carBookings.data} readOnly />
+        </div>
+      )}
     </div>
   );
 }

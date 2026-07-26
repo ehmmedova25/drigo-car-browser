@@ -73,6 +73,15 @@
   background: rgba(211, 51, 51, 0.08);
 }
 
+/* readOnly + open (not booked, not past): don't look disabled/greyed —
+   there's nothing wrong with this date, the calendar just isn't
+   selectable here. */
+.day.readOnlyOpen {
+  color: var(--text-h);
+  cursor: default;
+  text-decoration: none;
+}
+
 .day.inRange {
   background: rgba(124, 92, 255, 0.15);
   border-radius: 0;

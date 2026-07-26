@@ -26,8 +26,12 @@ function isBooked(dateISO, bookings) {
  * overlap check (a range can still straddle a booking without touching its
  * exact start/end) is done separately in bookingValidation.js and shown as
  * a message alongside the calendar.
+ *
+ * `readOnly` turns it into a plain availability display (every day
+ * disabled, no selection) — used on the car detail page, which just wants
+ * to show booked ranges without offering to pick anything.
  */
-export function DateRangePicker({ startDate, endDate, bookings, onSelect }) {
+export function DateRangePicker({ startDate, endDate, bookings, onSelect, readOnly = false }) {
   const today = todayISO();
   const initial = fromISODate(startDate || today);
   const [viewYear, setViewYear] = useState(initial.getFullYear());
@@ -54,6 +58,7 @@ export function DateRangePicker({ startDate, endDate, bookings, onSelect }) {
   }
 
   function handleDayClick(dateISO) {
+    if (readOnly) return;
     if (!startDate || endDate || dateISO < startDate) {
       onSelect({ startDate: dateISO, endDate: '' });
     } else {
@@ -79,7 +84,7 @@ export function DateRangePicker({ startDate, endDate, bookings, onSelect }) {
         ))}
       </div>
 
-      <div className={styles.grid} role="grid" aria-label="Choose your rental dates">
+      <div className={styles.grid} role="grid" aria-label={readOnly ? 'Availability' : 'Choose your rental dates'}>
         {cells.map((dateISO, index) => {
           if (!dateISO) return <span key={`pad-${index}`} className={styles.pad} />;
 
@@ -98,14 +103,15 @@ export function DateRangePicker({ startDate, endDate, bookings, onSelect }) {
               key={dateISO}
               type="button"
               role="gridcell"
-              disabled={past || booked}
-              aria-pressed={isStart || isEnd}
+              disabled={readOnly || past || booked}
+              aria-pressed={!readOnly && (isStart || isEnd)}
               aria-label={labelParts.join(', ')}
               className={[
                 styles.day,
                 inRange && styles.inRange,
-                (isStart || isEnd) && styles.selected,
+                !readOnly && (isStart || isEnd) && styles.selected,
                 booked && !past && styles.booked,
+                readOnly && !past && !booked && styles.readOnlyOpen,
               ]
                 .filter(Boolean)
                 .join(' ')}
