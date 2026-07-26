@@ -121,7 +121,6 @@ function CarListPage() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.heroText}>
-            <img src="/drigo-logo.svg" alt="Drigo" className={styles.heroLogo} />
             <p className={styles.heroEyebrow}>Search your</p>
             <h1 ref={headingRef} tabIndex={-1} className={styles.heroTitle}>
               Car Browser
