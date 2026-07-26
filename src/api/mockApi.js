@@ -9,6 +9,10 @@ const FAILURE_RATE = 0.12;
 const DEFAULT_PAGE_SIZE = 6;
 const BOOKINGS_STORAGE_KEY = 'drigo:bookings';
 
+// Distinct from the generic simulated-server-hiccup Error, so the UI can
+// tell "this id genuinely doesn't exist" apart from "try again".
+export class NotFoundError extends Error {}
+
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -43,7 +47,10 @@ function writeBookings(bookings) {
 
 /**
  * query: { search, transmission, types, seats, priceMin, priceMax, availableOnly,
- *          favoritesOnly, favoriteIds, sort, page, pageSize }
+ *          favoritesOnly, favoriteIds (array of ids), sort, page, pageSize }
+ * The whole query must be plain, JSON-serializable data — like it would be if
+ * it went over the wire to a real server — so favoriteIds travels as an
+ * array, not the Set the UI keeps it in.
  * Filtering/sorting/pagination all happen here, as if this were a server route,
  * so the UI only ever renders what comes back plus the total count.
  */
@@ -58,7 +65,7 @@ export function getCars(query = {}) {
       priceMin: query.priceMin ?? null,
       priceMax: query.priceMax ?? null,
       favoritesOnly: query.favoritesOnly ?? false,
-      favoriteIds: query.favoriteIds ?? new Set(),
+      favoriteIds: new Set(query.favoriteIds ?? []),
     });
     const sorted = sortCars(filtered, query.sort ?? 'none');
 
@@ -74,7 +81,7 @@ export function getCars(query = {}) {
 export function getCar(id) {
   return simulate(() => {
     const car = cars.find((candidate) => candidate.id === Number(id));
-    if (!car) throw new Error(`No car with id "${id}"`);
+    if (!car) throw new NotFoundError(`No car with id "${id}"`);
     return car;
   });
 }

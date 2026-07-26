@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cancelBooking, createBooking, getBookings, getCar, getCars } from './mockApi';
+import { NotFoundError, cancelBooking, createBooking, getBookings, getCar, getCars } from './mockApi';
 
 // Force the "no random failure" branch so these tests are deterministic;
 // the failure path itself is exercised separately below.
@@ -31,8 +31,8 @@ describe('getCars', () => {
 });
 
 describe('getCar', () => {
-  it('rejects on an id that does not exist instead of returning undefined', async () => {
-    await expect(getCar(999)).rejects.toThrow();
+  it('rejects with a NotFoundError on an id that does not exist', async () => {
+    await expect(getCar(999)).rejects.toBeInstanceOf(NotFoundError);
   });
 });
 
