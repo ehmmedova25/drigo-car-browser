@@ -1,5 +1,102 @@
 # Decisions
 
+## Week 3
+
+### 1. Mock data layer
+
+`src/api/mockApi.js` is the one module: `getCars(query)`, `getCar(id)`,
+`getBookings(userEmail)`, `createBooking(data)`, `cancelBooking(id)`. Every
+call is wrapped by a `simulate(work)` helper — it awaits a random 600–1200ms
+delay, then has a 12% chance to `throw` before running `work()`, so latency
+and failure are consistent across all five without repeating the
+`setTimeout`/reject boilerplate five times. `getCars` does filtering,
+sorting, and pagination itself (reusing `filterCars`/`sortCars` from Week 2)
+and returns `{ items, total, page, pageSize }`, like a real paged endpoint
+would. Bookings persist in `localStorage` (`readBookings`/`writeBookings`),
+seeded once from `bookings.json` the first time nothing's there yet.
+
+### 2. Avoiding stale results
+
+`useCarsQuery` keys its fetch effect off `JSON.stringify(query)` and tags
+each call with an incrementing `requestId`; a response is only applied if
+`requestId` still matches the latest one issued. Concrete race: you type
+"b", then quickly "bm". The "b" request's random delay happens to land at
+1100ms; the "bm" request's lands at 650ms. Without the guard, "bm"'s
+correct results would render first, then "b"'s stale results would arrive
+100ms later and silently overwrite them — you'd see fewer/wrong cars for a
+search you already changed. The `requestId` check throws that late "b"
+response away instead.
+
+### 3. Caching + invalidation
+
+`src/lib/requestCache.js` is a tiny hand-rolled `Map` wrapper
+(get/set/delete/clear, no TTL). `mockApi.js` keeps two of them —
+`carsListCache` keyed by the query, `carDetailCache` keyed by id — and
+exposes `peekCars`/`peekCar` for a synchronous, no-network read. The hooks
+check that on every query/id change: a cache hit renders immediately, and
+the underlying fetch still runs and revalidates in the background either
+way. `createBooking`/`cancelBooking` call `invalidateCarCaches(carId)` on
+success, which clears the *entire* list cache (a booking can change what an
+`availableOnly` filter should return, and I'm not tracking which cached
+queries depend on which car) and drops that one car's detail entry.
+
+### 4. Overlap / availability
+
+`src/lib/bookingOverlap.js`, a pure function: two ranges conflict if
+`startA <= endB && startB <= endA`. Touching boundaries count (someone
+returning a car on the 24th and someone else starting on the 24th is still
+a conflict for one physical car). It lives outside the API and outside the
+UI on purpose — `createBooking` calls it server-side (the real
+enforcement), and `bookingValidation.js`'s `validateDateRange` calls the
+same function client-side to preview the same rule before submitting,
+without letting the two definitions drift apart.
+
+### 5. App state vs. URL
+
+Context + `useReducer`, three of them: `AuthProvider` (signed-in user),
+`ToastProvider` (notifications), `BookingsProvider` (the current user's
+bookings, with optimistic create/cancel). I didn't reach for Zustand/Redux
+Toolkit — three small, independent reducers, each with one obvious owner,
+didn't need a shared store. The browse view's search/filters/sort/page stay
+in the URL exactly like Week 2; the three above are things the URL has no
+natural place for (who's signed in isn't a "view" of anything shareable).
+
+### 6. Protected route + return-to
+
+`RequireAuth` checks `useAuth().user`; if there isn't one, it
+`<Navigate to="/sign-in" state={{ from: location }} replace />` —
+stashed in router state, not the URL, so it doesn't leak into query params.
+`SignInPage` reads `location.state?.from?.pathname` after a successful
+sign-in and navigates there (falling back to `/` if it was opened
+directly). Covered end-to-end in `RequireAuth.test.jsx`.
+
+### 7. Accessibility + performance
+
+Accessibility: every page that isn't reached via a route param change
+focuses its own heading/container on mount (`tabIndex={-1}` + a
+`useEffect`); `CarDetailPage` keys that effect on `id` specifically, since
+navigating from one car to another reuses the same component instance and
+a mount-only effect would miss it. Performance: I watched a revisited
+filter/page in dev tools — before the cache (commit `874cc5f`'s
+`useCarsQuery` predecessor), going back to a previously-seen page always
+re-ran the full 600–1200ms simulated delay with the "updating…" indicator
+showing the whole time; after wiring `peekCars` in, the same revisit
+renders the cached page instantly and the indicator disappears within a
+frame, with the real request still finishing invisibly behind it.
+
+### 8. With three more days
+
+`BookingWizardPage.jsx` is one component doing all three steps' rendering
+inline; I'd split it into `DatesStep`/`DriverStep`/`ReviewStep` so each is
+readable and testable on its own, same complaint I had about
+`CarListPage` in Week 2. The most important test I'd add: an integration
+test that drives the wizard onto dates that already overlap a seeded
+booking and asserts the inline conflict message — the overlap rule itself
+is unit-tested, but the full UI path for a *rejected* booking currently
+isn't exercised end-to-end the way the successful path is.
+
+## Week 2
+
 ## 1. Loading, error, and empty — how each triggers, and how Retry avoids stale UI
 
 `useCars()` wraps `getCars()` in a `{status, data, error}` state machine,
